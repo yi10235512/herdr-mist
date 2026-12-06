@@ -1,0 +1,11 @@
+{
+  "global": {
+    "ctrl-b": "mist-bar.open"
+  },
+  "terminal": {
+    "ctrl-b": "mist-bar.open"
+  },
+  "mod:mist-bar": {
+    "ctrl-b": "mist-bar.send-prefix"
+  }
+}
