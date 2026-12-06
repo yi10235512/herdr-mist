@@ -1,5 +1,6 @@
 import { View, div, svg } from "gpui-kit";
 import { h_flex } from "gpui-base";
+import { toggleNvim, popPane } from "./nvim.js";
 import { agents, focused, keys, panes, window, hc, nextCommand, run, spaces, theme } from "herdr";
 
 // Mist prefix bar: a slim line of text at the bottom of the window.
@@ -25,12 +26,14 @@ const BINDINGS = [
   ["J", "Next space", "space.next", {}, true],
   ["K", "Previous space", "space.prev", {}, true],
   ["z", "Zoom pane", "pane.zoom"],
+  ["!", "Pane to tab", "mist-bar.pop"],
+  ["e", "Toggle nvim", "mist-bar.nvim"],
   ["d", "Minimize window", "window.minimize"],
   ...Array.from({ length: 10 }, (_, i) => [String(i), `Tab ${i === 0 ? 10 : i}`, "tab.select", { index: i === 0 ? 10 : i }]),
 ];
 // What the bar shows while waiting: [keys, label].
 const HINTS = [
-  ["c", "tab"], ["%\"", "split"], ["x", "close"], ["hjkl", "focus"], ["z", "zoom"], ["esc", "cancel"],
+  ["c", "tab"], ["%", "split H"], ['"', "split V"], ["x", "close"], ["hjkl", "focus"], ["z", "zoom"], ["!", "to tab"], ["e", "nvim"], ["esc", "cancel"],
 ];
 const PLAIN_KEYS = "abcdefghijklmnopqrstuvwxyz0123456789`\\[],=-.';/";
 
@@ -55,6 +58,8 @@ export default class MistBar extends View {
         const command = await nextCommand();
         if (command === "open") this.open(cx);
         else if (command === "send-prefix") this.send("ctrl+b", cx);
+        else if (command === "nvim") toggleNvim();
+        else if (command === "pop") popPane();
       }
     });
     // Clicking somewhere else takes the keyboard away: stop waiting for a key.

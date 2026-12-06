@@ -1,1 +1,1 @@
-{ "place": "none", "title": "Mist prefix bar", "focusable": true }
+{ "place": "none", "title": "Mist prefix bar", "focusable": true, "link_handlers": [{ "kind": "file", "pattern": "." }] }
