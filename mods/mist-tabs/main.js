@@ -1,6 +1,6 @@
 import { View, div, svg, image } from "gpui-kit";
 import { Button, h_flex, Scrollbar, ScrollHandle } from "gpui-base";
-import { spaces, panes, checking, run, openOverlay, theme, window, shared, setShared, layout, settings } from "herdr";
+import { spaces, panes, checking, run, openOverlay, theme, window, shared, setShared, layout, settings, readTextFile, home } from "herdr";
 import { SIDEBAR, DEFAULT_SIDEBAR_WIDTH, expanded, findNode, railWidth, sidebarMode, sidebarWidthKey, resizeSidebar, rememberWidth, toggleSidebar, hideSidebar, showSidebar } from "./sidebar.js";
 
 
@@ -49,8 +49,19 @@ function savedPanels() {
   return {};
 }
 
+// mist: the A11y panel is optional. Its button appears once sync.sh has downloaded the
+// references (it writes index.json last), so a machine that never asked for them has no button.
+const A11Y_INDEX = () => `${home()}/.local/share/mist-a11y/index.json`;
+
 export default class Tabs extends View {
-  init() {
+  init(_props, cx) {
+    this.a11y = false;
+    const check = async (cx) => {
+      const ready = (await readTextFile(A11Y_INDEX())) !== null;
+      if (ready !== this.a11y) { this.a11y = ready; cx.notify(); }
+    };
+    cx.spawn(check);
+    cx.timer.every(5000, (cx) => { cx.spawn(check); });
     this.pressed = null;
     this.scroll = ScrollHandle.new();
     this.swipe = { acc: 0, steps: 0, at: 0, last: 0 };
@@ -172,7 +183,7 @@ export default class Tabs extends View {
       this.selectedIndex = active;
       if (active >= 0) this.scroll.scroll_to_item(active);
     }
-    const enabled = shared("workspace.panels") ?? ["files", "changes"];
+    const enabled = [...new Set([...(shared("workspace.panels") ?? ["files", "changes"]), ...(this.a11y ? ["a11y"] : [])])]; // mist: A11y only once downloaded
     const windows = w?.platform === "windows";
     const rowWidth = (this.rowWidth ?? Infinity) / settings().zoom;
     const captions = w?.buttons ? 3 * (windows ? 28 : 22) + 2 * 8 + 16 : 0;
@@ -183,8 +194,8 @@ export default class Tabs extends View {
     const captionWidth = w?.buttons && compact ? 3 * 20 + 2 * 4 : captions;
     const tabRoom = rowWidth - left - right - restore - captionWidth - 28;
     // Keep room for the active tab before giving any of it to the panels.
-    const panelWidths = (enabled.includes("files") ? 64 : 0) + (enabled.includes("changes") ? 86 : 0);
-    const iconWidths = enabled.filter(panel => panel === "files" || panel === "changes").length * 32;
+    const panelWidths = (enabled.includes("files") ? 64 : 0) + (enabled.includes("changes") ? 86 : 0) + (enabled.includes("a11y") ? 64 : 0); // mist: + A11y
+    const iconWidths = enabled.filter(panel => panel === "files" || panel === "changes" || panel === "a11y").length * 32;
     const panelLabels = tabRoom >= 110 + panelWidths;
     const panelIcons = panelLabels || tabRoom >= 110 + iconWidths;
     const tabWidth = tabRoom - (panelLabels ? panelWidths : panelIcons ? iconWidths : 0);
@@ -273,6 +284,7 @@ export default class Tabs extends View {
       .child(h_flex().h(TAB_HEIGHT).self_center().flex_none().items_center()
         .when(panelIcons && enabled.includes("files"), el => el.child(panelButton("files", "Files", "mods/files/file.svg")))
         .when(panelIcons && enabled.includes("changes"), el => el.child(panelButton("changes", "Changes", "mods/changes/changes.svg")))
+        .when(panelIcons && enabled.includes("a11y"), el => el.child(panelButton("a11y", "A11y", "mods/a11y/a11y.svg")))
         .when(w?.buttons, el => el.child(h_flex().ml(compact ? 0 : 16).gap(compact ? 4 : 8).flex_none()
           .child(button("minimize", windowIcon("min"), "Minimize", () => run("window.minimize"), !windows, captionSize))
           .child(button("maximize", windowIcon(w.maximized ? "restore" : "max"), w.maximized ? "Restore" : "Maximize", () => run("window.maximize"), !windows, captionSize))

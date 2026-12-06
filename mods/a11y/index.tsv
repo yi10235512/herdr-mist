@@ -1,0 +1,180 @@
+wcag	1.1.1	A	Non-text Content	wcag/non-text-content.html
+wcag	1.2.1	A	Audio-only and Video-only (Prerecorded)	wcag/audio-only-and-video-only-prerecorded.html
+wcag	1.2.2	A	Captions (Prerecorded)	wcag/captions-prerecorded.html
+wcag	1.2.3	A	Audio Description or Media Alternative (Prerecorded)	wcag/audio-description-or-media-alternative-prerecorded.html
+wcag	1.2.4	AA	Captions (Live)	wcag/captions-live.html
+wcag	1.2.5	AA	Audio Description (Prerecorded)	wcag/audio-description-prerecorded.html
+wcag	1.2.6	AAA	Sign Language (Prerecorded)	wcag/sign-language-prerecorded.html
+wcag	1.2.7	AAA	Extended Audio Description (Prerecorded)	wcag/extended-audio-description-prerecorded.html
+wcag	1.2.8	AAA	Media Alternative (Prerecorded)	wcag/media-alternative-prerecorded.html
+wcag	1.2.9	AAA	Audio-only (Live)	wcag/audio-only-live.html
+wcag	1.3.1	A	Info and Relationships	wcag/info-and-relationships.html
+wcag	1.3.2	A	Meaningful Sequence	wcag/meaningful-sequence.html
+wcag	1.3.3	A	Sensory Characteristics	wcag/sensory-characteristics.html
+wcag	1.3.4	AA	Orientation	wcag/orientation.html
+wcag	1.3.5	AA	Identify Input Purpose	wcag/identify-input-purpose.html
+wcag	1.3.6	AAA	Identify Purpose	wcag/identify-purpose.html
+wcag	1.4.1	A	Use of Color	wcag/use-of-color.html
+wcag	1.4.2	A	Audio Control	wcag/audio-control.html
+wcag	1.4.3	AA	Contrast (Minimum)	wcag/contrast-minimum.html
+wcag	1.4.4	AA	Resize Text	wcag/resize-text.html
+wcag	1.4.5	AA	Images of Text	wcag/images-of-text.html
+wcag	1.4.6	AAA	Contrast (Enhanced)	wcag/contrast-enhanced.html
+wcag	1.4.7	AAA	Low or No Background Audio	wcag/low-or-no-background-audio.html
+wcag	1.4.8	AAA	Visual Presentation	wcag/visual-presentation.html
+wcag	1.4.9	AAA	Images of Text (No Exception)	wcag/images-of-text-no-exception.html
+wcag	1.4.10	AA	Reflow	wcag/reflow.html
+wcag	1.4.11	AA	Non-text Contrast	wcag/non-text-contrast.html
+wcag	1.4.12	AA	Text Spacing	wcag/text-spacing.html
+wcag	1.4.13	AA	Content on Hover or Focus	wcag/content-on-hover-or-focus.html
+wcag	2.1.1	A	Keyboard	wcag/keyboard.html
+wcag	2.1.2	A	No Keyboard Trap	wcag/no-keyboard-trap.html
+wcag	2.1.3	AAA	Keyboard (No Exception)	wcag/keyboard-no-exception.html
+wcag	2.1.4	A	Character Key Shortcuts	wcag/character-key-shortcuts.html
+wcag	2.2.1	A	Timing Adjustable	wcag/timing-adjustable.html
+wcag	2.2.2	A	Pause, Stop, Hide	wcag/pause-stop-hide.html
+wcag	2.2.3	AAA	No Timing	wcag/no-timing.html
+wcag	2.2.4	AAA	Interruptions	wcag/interruptions.html
+wcag	2.2.5	AAA	Re-authenticating	wcag/re-authenticating.html
+wcag	2.2.6	AAA	Timeouts	wcag/timeouts.html
+wcag	2.3.1	A	Three Flashes or Below Threshold	wcag/three-flashes-or-below-threshold.html
+wcag	2.3.2	AAA	Three Flashes	wcag/three-flashes.html
+wcag	2.3.3	AAA	Animation from Interactions	wcag/animation-from-interactions.html
+wcag	2.4.1	A	Bypass Blocks	wcag/bypass-blocks.html
+wcag	2.4.2	A	Page Titled	wcag/page-titled.html
+wcag	2.4.3	A	Focus Order	wcag/focus-order.html
+wcag	2.4.4	A	Link Purpose (In Context)	wcag/link-purpose-in-context.html
+wcag	2.4.5	AA	Multiple Ways	wcag/multiple-ways.html
+wcag	2.4.6	AA	Headings and Labels	wcag/headings-and-labels.html
+wcag	2.4.7	AA	Focus Visible	wcag/focus-visible.html
+wcag	2.4.8	AAA	Location	wcag/location.html
+wcag	2.4.9	AAA	Link Purpose (Link Only)	wcag/link-purpose-link-only.html
+wcag	2.4.10	AAA	Section Headings	wcag/section-headings.html
+wcag	2.4.11	AA	Focus Not Obscured (Minimum)	wcag/focus-not-obscured-minimum.html
+wcag	2.4.12	AAA	Focus Not Obscured (Enhanced)	wcag/focus-not-obscured-enhanced.html
+wcag	2.4.13	AAA	Focus Appearance	wcag/focus-appearance.html
+wcag	2.5.1	A	Pointer Gestures	wcag/pointer-gestures.html
+wcag	2.5.2	A	Pointer Cancellation	wcag/pointer-cancellation.html
+wcag	2.5.3	A	Label in Name	wcag/label-in-name.html
+wcag	2.5.4	A	Motion Actuation	wcag/motion-actuation.html
+wcag	2.5.5	AAA	Target Size (Enhanced)	wcag/target-size-enhanced.html
+wcag	2.5.6	AAA	Concurrent Input Mechanisms	wcag/concurrent-input-mechanisms.html
+wcag	2.5.7	AA	Dragging Movements	wcag/dragging-movements.html
+wcag	2.5.8	AA	Target Size (Minimum)	wcag/target-size-minimum.html
+wcag	3.1.1	A	Language of Page	wcag/language-of-page.html
+wcag	3.1.2	AA	Language of Parts	wcag/language-of-parts.html
+wcag	3.1.3	AAA	Unusual Words	wcag/unusual-words.html
+wcag	3.1.4	AAA	Abbreviations	wcag/abbreviations.html
+wcag	3.1.5	AAA	Reading Level	wcag/reading-level.html
+wcag	3.1.6	AAA	Pronunciation	wcag/pronunciation.html
+wcag	3.2.1	A	On Focus	wcag/on-focus.html
+wcag	3.2.2	A	On Input	wcag/on-input.html
+wcag	3.2.3	AA	Consistent Navigation	wcag/consistent-navigation.html
+wcag	3.2.4	AA	Consistent Identification	wcag/consistent-identification.html
+wcag	3.2.5	AAA	Change on Request	wcag/change-on-request.html
+wcag	3.2.6	A	Consistent Help	wcag/consistent-help.html
+wcag	3.3.1	A	Error Identification	wcag/error-identification.html
+wcag	3.3.2	A	Labels or Instructions	wcag/labels-or-instructions.html
+wcag	3.3.3	AA	Error Suggestion	wcag/error-suggestion.html
+wcag	3.3.4	AA	Error Prevention (Legal, Financial, Data)	wcag/error-prevention-legal-financial-data.html
+wcag	3.3.5	AAA	Help	wcag/help.html
+wcag	3.3.6	AAA	Error Prevention (All)	wcag/error-prevention-all.html
+wcag	3.3.7	A	Redundant Entry	wcag/redundant-entry.html
+wcag	3.3.8	AA	Accessible Authentication (Minimum)	wcag/accessible-authentication-minimum.html
+wcag	3.3.9	AAA	Accessible Authentication (Enhanced)	wcag/accessible-authentication-enhanced.html
+wcag	4.1.2	A	Name, Role, Value	wcag/name-role-value.html
+wcag	4.1.3	AA	Status Messages	wcag/status-messages.html
+apg	accordion	-	Accordion (Sections With Show/Hide Functionality)	apg/accordion.html
+apg	accordion/examples/accordion	-	Accordion Example	apg/accordion/examples/accordion.html
+apg	alert	-	Alert	apg/alert.html
+apg	alert/examples/alert	-	Alert Example	apg/alert/examples/alert.html
+apg	alertdialog	-	Alert and Message Dialogs	apg/alertdialog.html
+apg	alertdialog/examples/alertdialog	-	Alert Dialog Example	apg/alertdialog/examples/alertdialog.html
+apg	breadcrumb	-	Breadcrumb	apg/breadcrumb.html
+apg	breadcrumb/examples/breadcrumb	-	Breadcrumb design pattern example	apg/breadcrumb/examples/breadcrumb.html
+apg	button	-	Button	apg/button.html
+apg	button/examples/button	-	Button Examples	apg/button/examples/button.html
+apg	carousel	-	Carousel (Slide Show or Image Rotator)	apg/carousel.html
+apg	carousel/examples/carousel-1-prev-next	-	Auto-Rotating Image Carousel with Buttons for Slide Control:	apg/carousel/examples/carousel-1-prev-next.html
+apg	carousel/examples/carousel-2-tablist	-	Auto-Rotating Image Carousel with Tabs for Slide Control:	apg/carousel/examples/carousel-2-tablist.html
+apg	checkbox	-	Checkbox	apg/checkbox.html
+apg	checkbox/examples/checkbox	-	Checkbox (Two-State) Example	apg/checkbox/examples/checkbox.html
+apg	checkbox/examples/checkbox-mixed	-	Checkbox (Mixed-State) Example	apg/checkbox/examples/checkbox-mixed.html
+apg	combobox	-	Combobox	apg/combobox.html
+apg	combobox/examples/combobox-select-only	-	Select-Only Combobox	apg/combobox/examples/combobox-select-only.html
+apg	combobox/examples/combobox-autocomplete-both	-	Editable Combobox with Both List and Inline Autocomplete	apg/combobox/examples/combobox-autocomplete-both.html
+apg	combobox/examples/combobox-autocomplete-list	-	Editable Combobox with List Autocomplete	apg/combobox/examples/combobox-autocomplete-list.html
+apg	combobox/examples/combobox-autocomplete-none	-	Editable Combobox Without Autocomplete	apg/combobox/examples/combobox-autocomplete-none.html
+apg	combobox/examples/grid-combo	-	Editable Combobox with Grid Popup	apg/combobox/examples/grid-combo.html
+apg	combobox/examples/combobox-datepicker	-	Date Picker Combobox	apg/combobox/examples/combobox-datepicker.html
+apg	dialog-modal	-	Dialog (Modal)	apg/dialog-modal.html
+apg	dialog-modal/examples/dialog	-	Modal Dialog Example	apg/dialog-modal/examples/dialog.html
+apg	dialog-modal/examples/datepicker-dialog	-	Date Picker Dialog Example	apg/dialog-modal/examples/datepicker-dialog.html
+apg	disclosure	-	Disclosure (Show/Hide)	apg/disclosure.html
+apg	disclosure/examples/disclosure-image-description	-	Disclosure (Show/Hide) of Image Description	apg/disclosure/examples/disclosure-image-description.html
+apg	disclosure/examples/disclosure-faq	-	Disclosure (Show/Hide) of Answers to Frequently Asked Questions	apg/disclosure/examples/disclosure-faq.html
+apg	disclosure/examples/disclosure-navigation	-	Disclosure (Show/Hide) Navigation Menu	apg/disclosure/examples/disclosure-navigation.html
+apg	disclosure/examples/disclosure-navigation-hybrid	-	Disclosure (Show/Hide) Navigation Menu with Top-Level Links	apg/disclosure/examples/disclosure-navigation-hybrid.html
+apg	disclosure/examples/disclosure-card	-	Disclosure (Show/Hide) Card	apg/disclosure/examples/disclosure-card.html
+apg	feed	-	Feed	apg/feed.html
+apg	feed/examples/feed	-	Infinite Scrolling Feed Example	apg/feed/examples/feed.html
+apg	grid	-	Grid (Interactive Tabular Data and Layout Containers)	apg/grid.html
+apg	grid/examples/layout-grids	-	Layout Grid Examples	apg/grid/examples/layout-grids.html
+apg	grid/examples/data-grids	-	Data Grid Examples	apg/grid/examples/data-grids.html
+apg	grid/examples/advanced-data-grid	-	Advanced Data Grid Example	apg/grid/examples/advanced-data-grid.html
+apg	landmarks	-	Landmarks	apg/landmarks.html
+apg	link	-	Link	apg/link.html
+apg	link/examples/link	-	Link Examples	apg/link/examples/link.html
+apg	listbox	-	Listbox	apg/listbox.html
+apg	listbox/examples/listbox-scrollable	-	Scrollable Listbox Example	apg/listbox/examples/listbox-scrollable.html
+apg	listbox/examples/listbox-rearrangeable	-	Example Listboxes with Rearrangeable Options	apg/listbox/examples/listbox-rearrangeable.html
+apg	listbox/examples/listbox-grouped	-	Listbox Example with Grouped Options	apg/listbox/examples/listbox-grouped.html
+apg	menubar	-	Menu and Menubar	apg/menubar.html
+apg	menubar/examples/menubar-editor	-	Editor Menubar Example	apg/menubar/examples/menubar-editor.html
+apg	menubar/examples/menubar-navigation	-	Navigation Menubar Example	apg/menubar/examples/menubar-navigation.html
+apg	menu-button	-	Menu Button	apg/menu-button.html
+apg	menu-button/examples/menu-button-actions-active-descendant	-	Action Menu Button Example Using aria-activedescendant	apg/menu-button/examples/menu-button-actions-active-descendant.html
+apg	menu-button/examples/menu-button-actions	-	Action Menu Button Example Using element.focus()	apg/menu-button/examples/menu-button-actions.html
+apg	menu-button/examples/menu-button-links	-	Navigation Menu Button	apg/menu-button/examples/menu-button-links.html
+apg	meter	-	Meter	apg/meter.html
+apg	meter/examples/meter	-	Meter Example	apg/meter/examples/meter.html
+apg	radio	-	Radio Group	apg/radio.html
+apg	radio/examples/radio	-	Radio Group Example Using Roving tabindex	apg/radio/examples/radio.html
+apg	radio/examples/radio-activedescendant	-	Radio Group Example Using aria-activedescendant	apg/radio/examples/radio-activedescendant.html
+apg	radio/examples/radio-rating	-	Rating Radio Group Example	apg/radio/examples/radio-rating.html
+apg	slider	-	Slider	apg/slider.html
+apg	slider/examples/slider-color-viewer	-	Color Viewer Slider Example	apg/slider/examples/slider-color-viewer.html
+apg	slider/examples/slider-temperature	-	Vertical Temperature Slider Example	apg/slider/examples/slider-temperature.html
+apg	slider/examples/slider-rating	-	Rating Slider Example	apg/slider/examples/slider-rating.html
+apg	slider/examples/slider-seek	-	Media Seek Slider Example	apg/slider/examples/slider-seek.html
+apg	slider-multithumb	-	Slider (Multi-Thumb)	apg/slider-multithumb.html
+apg	slider-multithumb/examples/slider-multithumb	-	Horizontal Multi-Thumb Slider Example	apg/slider-multithumb/examples/slider-multithumb.html
+apg	spinbutton	-	Spinbutton	apg/spinbutton.html
+apg	spinbutton/examples/quantity-spinbutton	-	Quantity Spin Button Example:	apg/spinbutton/examples/quantity-spinbutton.html
+apg	switch	-	Switch	apg/switch.html
+apg	switch/examples/switch	-	Switch Example	apg/switch/examples/switch.html
+apg	switch/examples/switch-button	-	Switch Example Using HTML Button	apg/switch/examples/switch-button.html
+apg	switch/examples/switch-checkbox	-	Switch Example Using HTML Checkbox Input	apg/switch/examples/switch-checkbox.html
+apg	table	-	Table	apg/table.html
+apg	table/examples/table	-	Table Example	apg/table/examples/table.html
+apg	table/examples/sortable-table	-	Sortable Table Example	apg/table/examples/sortable-table.html
+apg	tabs	-	Tabs	apg/tabs.html
+apg	tabs/examples/tabs-automatic	-	Tabs With Automatic Activation	apg/tabs/examples/tabs-automatic.html
+apg	tabs/examples/tabs-manual	-	Tabs With Manual Activation	apg/tabs/examples/tabs-manual.html
+apg	toolbar	-	Toolbar	apg/toolbar.html
+apg	toolbar/examples/toolbar	-	Toolbar Example	apg/toolbar/examples/toolbar.html
+apg	tooltip	-	Tooltip	apg/tooltip.html
+apg	treeview	-	Tree View	apg/treeview.html
+apg	treeview/examples/treeview-1a	-	File Directory Treeview Example Using Computed Properties	apg/treeview/examples/treeview-1a.html
+apg	treeview/examples/treeview-1b	-	File Directory Treeview Example Using Declared Properties	apg/treeview/examples/treeview-1b.html
+apg	treeview/examples/treeview-navigation	-	Navigation Treeview Example	apg/treeview/examples/treeview-navigation.html
+apg	treegrid	-	Treegrid	apg/treegrid.html
+apg	treegrid/examples/treegrid-1	-	E-mail Inbox treegrid Example	apg/treegrid/examples/treegrid-1.html
+apg	windowsplitter	-	Window Splitter	apg/windowsplitter.html
+apg	practices/landmark-regions	-	Landmark Regions	apg/practices/landmark-regions.html
+apg	practices/names-and-descriptions	-	Providing Accessible Names and Descriptions	apg/practices/names-and-descriptions.html
+apg	practices/keyboard-interface	-	Developing a Keyboard Interface	apg/practices/keyboard-interface.html
+apg	practices/grid-and-table-properties	-	Grid and Table Properties	apg/practices/grid-and-table-properties.html
+apg	practices/range-related-properties	-	Communicating Value and Limits for Range Widgets	apg/practices/range-related-properties.html
+apg	practices/structural-roles	-	Structural Roles	apg/practices/structural-roles.html
+apg	practices/hiding-semantics	-	Hiding Semantics with the presentation Role	apg/practices/hiding-semantics.html

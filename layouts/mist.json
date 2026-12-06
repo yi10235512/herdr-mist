@@ -231,6 +231,16 @@
                               "bare": true
                             }
                           }
+                        },
+                        {
+                          "id": "a11y",
+                          "type": "block",
+                          "content": {
+                            "mod": "a11y",
+                            "props": {
+                              "bare": true
+                            }
+                          }
                         }
                       ],
                       "active": "files"

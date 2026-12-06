@@ -1,1 +1,9 @@
-{ "place": "none", "title": "Mist prefix bar", "focusable": true, "link_handlers": [{ "kind": "file", "pattern": "." }] }
+{
+  "place": "none",
+  "title": "Mist prefix bar",
+  "focusable": true,
+  "link_handlers": [
+    { "kind": "file", "pattern": "." },
+    { "kind": "url", "pattern": "^https?://(www\\.)?w3\\.org/(WAI/WCAG22/(Understanding|quickref)|WAI/ARIA/apg/(patterns|practices)|TR/WCAG22)" }
+  ]
+}
