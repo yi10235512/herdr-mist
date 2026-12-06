@@ -1,56 +1,12 @@
-import { View, div } from "gpui-kit";
-import { v_flex, h_flex, TextView, InputState, Input } from "gpui-base";
-import { readTextFile, theme, home, shared } from "herdr";
+import { View, div, svg } from "gpui-kit";
+import { v_flex, h_flex, TextView, InputState, Input, ScrollHandle } from "gpui-base";
+import { readTextFile, theme, appHome, shared } from "herdr";
+import { mainOf, blocksOf, mark, countIn, plain } from "./page.js";
 
 // A11y reference panel: WCAG 2.2 and the ARIA Authoring Practices, from the copies sync.sh keeps in
-// ~/.local/share/mist-a11y/. A list with search, then one page at a time rendered with TextView.html.
-const DIR = () => home() + "/.local/share/mist-a11y";
+// <Herdr folder>/mist-a11y/. A list with search, then one page at a time rendered with TextView.html.
+const DIR = () => appHome() + "/mist-a11y";
 const PRINCIPLES = ["Perceivable", "Operable", "Understandable", "Robust"];
-
-// The page's <main> content, without the site chrome around it. TextView ignores CSS,
-// so the line breaks W3C's stylesheet draws are put back as <br>.
-function mainOf(html) {
-  const m = html.match(/<main[\s\S]*?<\/main>/i);
-  return stripBalanced(m ? m[0] : html, '<div id="ex1"', "div")
-    .replace(/<img\b[^>]*>/gi, "")
-    .replace(/<(script|style|svg|nav|noscript|button)\b[\s\S]*?<\/\1>/gi, "")
-    .replace(/(<span class="[^"]*type-of-guidance[^"]*">[\s\S]*?<\/span>)/gi, "$1<br>")
-    .replace(/<dt\b[^>]*>/gi, "<br><b>").replace(/<\/dt>/gi, "</b><br>")
-    .replace(/<\/dd>/gi, "$&<br>")
-    // list items inside table cells lose their breaks too
-    .replace(/<td\b[\s\S]*?<\/td>/gi, (cell) => cell.replace(/<\/li>/gi, "$&<br>"));
-}
-
-// Removes every <tag ...> element whose opening tag matches `open`, nested tags included.
-function stripBalanced(html, open, tag) {
-  const start = new RegExp(open, "i"), any = new RegExp(`<(/?)${tag}\\b[^>]*>`, "gi");
-  for (let m = start.exec(html); m; m = start.exec(html)) {
-    any.lastIndex = m.index;
-    let depth = 0, end = html.length, t;
-    while ((t = any.exec(html))) {
-      depth += t[1] ? -1 : 1;
-      if (depth === 0) { end = t.index + t[0].length; break; }
-    }
-    html = html.slice(0, m.index) + html.slice(end);
-  }
-  return html;
-}
-
-// Splits html into text segments and tables ({ rows: [[{ head, html }]] }): TextView paints
-// tables with its own dark fill, so tables are drawn here instead, border only.
-function segments(html) {
-  const out = [];
-  let last = 0;
-  for (const m of html.matchAll(/<table\b[\s\S]*?<\/table>/gi)) {
-    if (m.index > last) out.push({ html: html.slice(last, m.index) });
-    const rows = [...m[0].matchAll(/<tr\b[\s\S]*?<\/tr>/gi)].map((r) =>
-      [...r[0].matchAll(/<(th|td)\b[^>]*>([\s\S]*?)<\/\1>/gi)].map((c) => ({ head: c[1].toLowerCase() === "th", html: c[2] })));
-    out.push({ rows: rows.filter((r) => r.length) });
-    last = m.index + m[0].length;
-  }
-  if (last < html.length) out.push({ html: html.slice(last) });
-  return out;
-}
 
 // Links inside a page: absolute against the page's own address, then matched to a page we have.
 function resolve(href, base) {
@@ -76,11 +32,18 @@ export default class A11y extends View {
     this.kind = "wcag";
     this.query = "";
     this.current = null;
-    this.page = null;
+    this.page = null; // undefined: loading, null: missing, else { blocks, ids }
     this.history = [];
     this.handled = shared("a11y.open")?.at ?? null; // a request left from an earlier run is not replayed
+    this.scroll = ScrollHandle.new();
+    this.focus = cx.focus_handle();
+    this.mark = null; // text being searched for
+    this.find = { open: false, q: "", hits: [], at: 0 };
     this.input = InputState.new({ placeholder: "Search" });
     this.input.on("change", (_e, cx) => { this.query = this.input.value().trim().toLowerCase(); cx.notify(); });
+    this.findInput = InputState.new({ placeholder: "Find in page" });
+    this.findInput.on("change", (_e, cx) => this.setFind(this.findInput.value(), cx));
+    this.findInput.on("submit", (_e, cx) => this.stepFind(1, cx));
     cx.spawn(async (cx) => {
       const text = await readTextFile(DIR() + "/index.json");
       try { this.items = text ? JSON.parse(text).items : null; } catch { this.items = null; }
@@ -92,7 +55,7 @@ export default class A11y extends View {
   }
 
   // The page for a w3.org address, if we have it.
-  find(url) {
+  find_(url) {
     if (!url || !this.items) return null;
     const tr = url.match(/\/(?:TR\/WCAG22\/?|WAI\/WCAG22\/quickref\/?)#([\w-]+)/);
     if (tr) return this.items.find((i) => i.kind === "wcag" && i.file === `wcag/${tr[1]}.html`) ?? null;
@@ -104,13 +67,24 @@ export default class A11y extends View {
     this.current = item;
     this.kind = item.kind;
     this.page = undefined;
+    this.mark = null;
+    this.find = { open: false, q: "", hits: [], at: 0 };
     cx.notify();
     cx.spawn(async (cx) => {
       const text = await readTextFile(`${DIR()}/${item.file}`);
       if (this.current !== item) return;
-      this.page = text === null ? null : segments(mainOf(text));
+      this.page = text === null ? null : blocksOf(mainOf(text));
       cx.notify();
     });
+  }
+
+  // Scrolls so that block `i` is at the top: first to the very end, then back up to it. The page is laid
+  // out after it is set, and scroll_to_item only counts once it has been, so this tries a few times.
+  reveal(i, cx) {
+    const page = this.page;
+    const go = (cx) => { if (this.page === page) this.scroll.scroll_to_item(i); };
+    cx.timer.after(60, go);
+    cx.timer.after(400, go);
   }
 
   goBack(cx) {
@@ -120,9 +94,51 @@ export default class A11y extends View {
   }
 
   onLink(url, cx) {
-    const item = this.find(resolve(url, this.current?.url ?? "https://www.w3.org/"));
+    const abs = resolve(url, this.current?.url ?? "https://www.w3.org/");
+    const item = this.find_(abs);
     if (item) this.open(item, cx);
     else if (/^https?:/i.test(url)) cx.open_url(url);
+  }
+
+  // Find in page (cmd/ctrl+F): hits are the blocks that contain the text, once per occurrence.
+  setFind(q, cx) {
+    this.find.q = q;
+    this.find.hits = [];
+    this.find.at = 0;
+    if (q && this.page) this.page.blocks.forEach((b, i) => { for (let n = countIn(b.text, q); n > 0; n--) this.find.hits.push(i); });
+    this.mark = q || null;
+    if (this.find.hits.length) this.reveal(this.find.hits[0], cx);
+    cx.notify();
+  }
+
+  stepFind(by, cx) {
+    const n = this.find.hits.length;
+    if (!n) return;
+    this.find.at = (this.find.at + by + n) % n;
+    this.reveal(this.find.hits[this.find.at], cx);
+    cx.notify();
+  }
+
+  openFind(cx) {
+    if (!this.page) return;
+    this.find.open = true;
+    cx.notify();
+    cx.timer.after(0, () => this.findInput.focus());
+  }
+
+  closeFind(cx) {
+    this.find = { open: false, q: "", hits: [], at: 0 };
+    this.mark = null;
+    this.findInput.set_value("");
+    this.focus.focus();
+    cx.notify();
+  }
+
+  onKey(e, cx) {
+    const m = e.modifiers;
+    if ((m.control || m.platform) && e.key === "f" && this.current) { cx.stop_propagation(); this.openFind(cx); }
+    else if (e.key === "escape" && this.find.open) { cx.stop_propagation(); this.closeFind(cx); }
+    else if (e.key === "enter" && m.shift && this.find.open) { cx.stop_propagation(); this.stepFind(-1, cx); }
   }
 
   matches(item) {
@@ -136,21 +152,41 @@ export default class A11y extends View {
     const req = shared("a11y.open");
     if (!req || req.at === this.handled || !this.items) return;
     this.handled = req.at;
-    const item = this.find(req.url) ?? this.items.find((i) => i.id === req.id);
+    const item = this.find_(req.url) ?? this.items.find((i) => i.id === req.id);
     if (item) this.cx.timer.after(0, (cx) => this.open(item, cx));
   }
 
-  segment(t, seg, id) {
-    if (!seg.rows) return TextView.html(`a11y-${id}`, seg.html).selectable().text_size(13).on_link_click((url, cx) => this.onLink(url, cx));
-    // two columns with a heading cell first (Key | Function): keep the key column narrow
-    const narrowKey = seg.rows.every((r) => r.length === 2 && r[0].head);
-    return v_flex().my(8).border_1().border_color(t.border).rounded(6).overflow_hidden()
-      .children(seg.rows.map((row, r) => h_flex().items_stretch()
-        .when(r < seg.rows.length - 1, el => el.border_b_1().border_color(t.border))
-        .children(row.map((cell, c) => (narrowKey && c === 0 ? div().flex_none().w(96) : div().flex_1()).min_w(0).p(8)
+  // One row of a table (blocksOf gives each row its own block); `pos` says which edges get a border.
+  table(t, b, id, q, cur) {
+    const row = b.rows[0], first = b.pos === "first" || b.pos === "only", last = b.pos === "last" || b.pos === "only";
+    let before = 0; // hits in the cells to the left, to find which cell holds the current one
+    return h_flex().items_stretch().border_l_1().border_r_1().border_color(t.border).overflow_hidden()
+      .when(first, el => el.mt(8).border_t_1().rounded_t(6))
+      .when(last, el => el.border_b_1().rounded_b(6))
+      .when(!last, el => el.border_b_1())
+      .children(row.map((cell, c) => {
+        const n = q ? countIn(plain(cell.html), q) : 0;
+        const local = cur >= before && cur < before + n ? cur - before : -1;
+        before += n;
+        return (b.narrow && c === 0 ? div().flex_none().w(96) : div().flex_1()).min_w(0).p(8)
           .when(c < row.length - 1, el => el.border_r_1().border_color(t.border))
-          .child(TextView.html(`a11y-${id}-${r}-${c}`, cell.head ? `<b>${cell.html}</b>` : cell.html).selectable().text_size(12.5)
-            .on_link_click((url, cx) => this.onLink(url, cx)))))));
+          .child(this.text(`${id}-${c}`, cell.head ? `<b>${cell.html}</b>` : cell.html, q, 12.5, local));
+      }));
+  }
+
+  text(id, html, q, size = 13, cur = -1) {
+    return TextView.html(`a11y-${id}-${q ?? ""}-${cur}`, q ? mark(html, q, cur) : html).selectable().text_size(size)
+      .on_link_click((url, cx) => this.onLink(url, cx));
+  }
+
+  block(t, b, i, item) {
+    const q = this.mark;
+    const id = `${item.id}-${i}`;
+    // which occurrence inside this block is the current find hit
+    const f = this.find;
+    const cur = f.open && f.hits[f.at] === i ? f.hits.slice(0, f.at).filter((h) => h === i).length : -1;
+    return div().id(`a11y-b-${id}`).pb(b.rows ? (b.pos === "last" || b.pos === "only" ? 8 : 0) : b.level ? 2 : 8)
+      .child(b.rows ? this.table(t, b, id, q, cur) : this.text(id, b.html, q, 13, cur));
   }
 
   row(t, item, nested) {
@@ -186,7 +222,20 @@ export default class A11y extends View {
       if (practices.length) rows.push(div().px(8).pt(14).pb(2).text_size(11).font_semibold().text_color(t.dim).child("PRACTICES"));
       for (const i of practices) rows.push(this.row(t, i, false));
     }
-    return div().id(`a11y-list-${this.kind}`).size_full().overflow_y_scroll().px(6).pb(10).children(rows);
+    return div().id(`a11y-list-${this.kind}`).size_full().overflow_y_scroll().px(14).pb(10).children(rows);
+  }
+
+  findBar(t) {
+    const f = this.find;
+    const small = (id, label, on) => div().id(id).flex_none().w(22).h(22).flex().items_center().justify_center().rounded(5)
+      .cursor_pointer().text_color(t.muted).hover(s => s.bg(t.hover).text_color(t.foreground)).on_click(on).child(label);
+    return h_flex().h(32).flex_none().mx(14).mb(4).px(8).gap(6).items_center().rounded(8).border_1().border_color(t.accent).text_size(12)
+      .on_mouse_down("left", (_e, cx) => cx.stop_propagation())
+      .child(div().flex_1().min_w(0).child(Input.new(this.findInput).h_full().text_size(12).text_color(t.foreground)))
+      .child(div().flex_none().text_color(t.dim).child(f.q ? `${f.hits.length ? f.at + 1 : 0}/${f.hits.length}` : ""))
+      .child(small("a11y-find-prev", "↑", (_e, cx) => this.stepFind(-1, cx)))
+      .child(small("a11y-find-next", "↓", (_e, cx) => this.stepFind(1, cx)))
+      .child(small("a11y-find-close", "✕", (_e, cx) => this.closeFind(cx)));
   }
 
   render() {
@@ -198,18 +247,17 @@ export default class A11y extends View {
       .when(this.kind !== id, el => el.text_color(t.muted).hover(s => s.bg(t.hover)))
       .on_click((_e, cx) => { this.kind = id; this.current = null; this.page = null; this.history = []; cx.notify(); })
       .child(label);
-    const top = h_flex().h(32).flex_none().px(14).gap(8).items_center().text_size(12.5)
-      .child(div().font_medium().child("A11y"))
-      .child(h_flex().gap(2).child(seg("wcag", "WCAG 2.2")).child(seg("apg", "APG")));
+    const top = h_flex().h(46).flex_none().px(14).pt(8).pb(2).gap(2).items_center().text_size(12.5)
+      .child(seg("wcag", "WCAG 2.2")).child(seg("apg", "APG"));
     let body;
     if (this.items === undefined) body = div().px(14).text_color(t.dim).child("Loading…");
     else if (this.items === null) {
       body = v_flex().px(14).gap(6).text_size(12.5).text_color(t.dim)
         .child("The references are not downloaded yet. Run:")
-        .child(div().text_color(t.foreground).child("sh ~/.config/herdr-app/mods/a11y/sync.sh"));
+        .child(div().text_color(t.foreground).child("sh ~/.config/herdr-app/mods/a11y/setup.sh"));
     } else if (!this.current) {
       body = v_flex().size_full().min_h(0)
-        .child(div().h(30).flex_none().mx(14).mb(6).px(10).flex().items_center().rounded(8).border_1().border_color(t.border).cursor_text()
+        .child(div().h(30).flex_none().mx(14).mb(6).px(8).flex().items_center().rounded(8).border_1().border_color(t.border).cursor_text()
           .on_mouse_down("left", (_e, cx) => cx.stop_propagation())
           .child(Input.new(this.input).h_full().text_size(12).text_color(t.foreground)))
         .child(div().flex_1().min_h(0).child(this.list(t)));
@@ -220,13 +268,21 @@ export default class A11y extends View {
           .child(div().id("a11y-back").flex_none().px(6).h(22).flex().items_center().rounded(5).cursor_pointer().text_color(t.muted)
             .hover(s => s.bg(t.hover).text_color(t.foreground)).on_click((_e, cx) => this.goBack(cx)).child("← Back"))
           .child(div().flex_1().min_w(0).truncate().text_color(t.dim).child(item.kind === "wcag" ? `${item.id} · Level ${item.level}` : item.title))
+          .child(h_flex().flex_none().gap(2).items_center()
+          .child(div().id("a11y-find-open").flex_none().w(24).h(22).flex().items_center().justify_center().rounded(5).cursor_pointer().text_color(t.muted)
+            .hover(s => s.bg(t.hover).text_color(t.foreground)).tooltip("Find in page (⌘F / Ctrl+F)").on_click((_e, cx) => (this.find.open ? this.closeFind(cx) : this.openFind(cx))).child(svg("mods/a11y/search.svg").size(13)))
           .child(div().id("a11y-web").flex_none().px(6).h(22).flex().items_center().rounded(5).cursor_pointer().text_color(t.muted)
-            .hover(s => s.bg(t.hover).text_color(t.foreground)).on_click((_e, cx) => cx.open_url(item.url)).child("w3.org ↗")))
+            .hover(s => s.bg(t.hover).text_color(t.foreground)).on_click((_e, cx) => cx.open_url(item.url)).child("w3.org ↗"))))
+        .when(this.find.open, el => el.child(this.findBar(t)))
         .child(div().flex_1().min_h(0).px(14).pb(10)
           .child(this.page === undefined ? div().text_color(t.dim).child("Loading…")
-            : this.page === null ? div().text_color(t.dim).child("This page is not downloaded. Run sync.sh again.")
-            : div().id(`a11y-scroll-${item.id}`).size_full().overflow_y_scroll().children(this.page.map((s, i) => this.segment(t, s, `${item.id}-${i}`)))));
+            : this.page === null ? div().text_color(t.dim).child("This page is not downloaded. Run setup.sh --yes again.")
+            : div().id(`a11y-scroll-${item.id}`).size_full().overflow_y_scroll().track_scroll(this.scroll)
+                .children(this.page.blocks.map((b, i) => this.block(t, b, i, item)))));
     }
-    return v_flex().size_full().min_h(0).child(top).child(div().flex_1().min_h(0).child(body));
+    return v_flex().id("a11y-root").size_full().min_h(0).track_focus(this.focus)
+      .on_key_down((e, cx) => this.onKey(e, cx))
+      .on_mouse_down("left", () => this.focus.focus())
+      .child(top).child(div().flex_1().min_h(0).child(body));
   }
 }

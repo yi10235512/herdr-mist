@@ -1,10 +1,10 @@
 #!/bin/sh
 # Downloads the WCAG 2.2 Understanding pages and the APG patterns/examples that urls.txt lists
-# (W3C's published HTML, about 9 MB) into ~/.local/share/mist-a11y/ for the A11y panel.
+# (W3C's published HTML, about 9 MB) into <Herdr folder>/mist-a11y/ for the A11y panel.
 # Needs only curl. Safe to re-run: pages already downloaded are skipped (-f downloads them again).
 set -u
 here=$(cd "$(dirname "$0")" && pwd)
-dest=${MIST_A11Y_DIR:-$HOME/.local/share/mist-a11y}
+dest=${MIST_A11Y_DIR:-${HERDR_APP_HOME:-$HOME/.config/herdr-app}/mist-a11y}
 force=0; [ "${1:-}" = "-f" ] && force=1
 total=$(wc -l < "$here/urls.txt" | tr -d ' ')
 mkdir -p "$dest"
@@ -22,7 +22,8 @@ while read -r file url; do
   sleep 0.3  # one request at a time, gently
 done < "$here/urls.txt"
 echo
-cat > "$dest/NOTICE.txt" <<'TXT'
+cat > "$dest/NOTICE.txt" <<TXT
+Last synced: $(date +%Y-%m-%d)
 These pages are copies of W3C's published WCAG 2.2 Understanding documents and ARIA Authoring
 Practices Guide (APG), kept locally for reference. (c) W3C (MIT, ERCIM, Keio, Beihang), used under the
 W3C Software and Document License: https://www.w3.org/copyright/software-license-2023/

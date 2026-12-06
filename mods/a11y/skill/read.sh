@@ -2,9 +2,9 @@
 # Prints one downloaded page as plain text.  Usage: read.sh <id | title words>
 #   read.sh 1.4.3          read.sh contrast          read.sh dialog-modal/examples/dialog
 # Ids are in index.tsv (kind, id, level, title, file); WCAG ids look like 1.4.3, APG ids like dialog-modal.
-dest=${MIST_A11Y_DIR:-$HOME/.local/share/mist-a11y}
+dest=${MIST_A11Y_DIR:-${HERDR_APP_HOME:-$HOME/.config/herdr-app}/mist-a11y}
 q=${1:?usage: read.sh <id | title words>}
-[ -f "$dest/index.tsv" ] || { echo "No A11y data yet. Run: sh $(dirname "$0")/sync.sh" >&2; exit 1; }
+[ -f "$dest/index.tsv" ] || { echo "No local A11y reference at $dest (the Mist layout for Herdr keeps it there)." >&2; exit 1; }
 file=$(awk -F'\t' -v q="$q" '$2 == q { print $5; exit }' "$dest/index.tsv")
 [ -n "$file" ] || file=$(awk -F'\t' -v q="$(printf %s "$q" | tr 'A-Z' 'a-z')" 'tolower($4) ~ q { print $5; exit }' "$dest/index.tsv")
 [ -n "$file" ] && [ -f "$dest/$file" ] || { echo "No page matches: $q" >&2; exit 1; }

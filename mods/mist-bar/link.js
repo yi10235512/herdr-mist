@@ -1,4 +1,4 @@
-import { exec, readTextFile, home, run, setShared } from "herdr";
+import { exec, readTextFile, appHome, run, setShared } from "herdr";
 import { openInNvim } from "./nvim.js";
 
 // Clicking a link in a terminal:
@@ -11,7 +11,7 @@ const norm = (u) => u.replace(/#.*$/, "").replace(/\.html$/, "").replace(/\/$/, 
 
 // The A11y page for a w3.org address, or null (also null when nothing is downloaded).
 async function a11yPage(url) {
-  const text = await readTextFile(`${home()}/.local/share/mist-a11y/index.json`);
+  const text = await readTextFile(`${appHome()}/mist-a11y/index.json`);
   if (!text) return null;
   let items;
   try { items = JSON.parse(text).items; } catch { return null; }
