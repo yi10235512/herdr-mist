@@ -1,6 +1,6 @@
 import { View, div, image } from "gpui-kit";
 import { h_flex, v_flex, ScrollHandle } from "gpui-base";
-import { agents, checking, keys, layout, openOverlay, props, run, spaces, theme, updates, window } from "herdr";
+import { agents, checking, keys, layout, nextCommand, openOverlay, props, run, spaces, theme, updates, window } from "herdr";
 import { AgentList } from "./agents.js";
 import { SidebarMenu, formatShortcut, icon } from "./menus.js";
 import { SpaceList } from "./spaces.js";
@@ -12,6 +12,10 @@ export default class SheetSide extends View {
     if (options?.menu) { this.menu = new SidebarMenu(options, cx); return; }
     this.part = options?.part ?? "spaces";
     const persist = !checking();
+    // Keys and `herdr-app do mist-side.toggle` reach the sidebar button's own action. Delivered to one copy of this mod, whichever it is.
+    if (persist) cx.spawn(async () => {
+      for (;;) if (await nextCommand() === "toggle") toggleSidebar();
+    });
     if (this.part === "spaces") {
       this.spaces = new SpaceList(cx, persist);
       this.scroll = ScrollHandle.new();
@@ -71,24 +75,12 @@ export default class SheetSide extends View {
       .text_size(11.5).font_medium().text_color(t.dim).child(title);
   }
 
+  // mist: only the Settings gear. The machine selector is gone: machines are managed in Settings.
   footer(t, narrow) {
-    const machine = spaces().find(s => s.active)?.machine ?? null;
-    const label = machine ?? "This computer";
-    const openMachines = () => openOverlay({ mod: "mist-side", kind: "popup", width: 220, height: 320,
-      props: { menu: "machines" } });
     const settings = this.button(t, "sheet-settings", "settings", "Settings", () => run("app.settings"))
       .relative().when(Boolean(updates().app.ready), el => el.child(div().absolute().top(3).right(3).size(5).rounded_full().bg(t.accent)));
-    if (narrow) return h_flex().size_full().items_center().justify_center()
-      .child(this.button(t, "sheet-machines", machine ? "server" : "monitor", label, openMachines).w(22))
-      .child(settings.w(22));
-
-    // A hairline like the one over Agents: a long list ends here instead of running into the footer.
-    return h_flex().size_full().pl(16).pr(14).items_center().justify_between() // mist: no hairline, edges line up with the top row
-      .child(h_flex().id("sheet-machines").h(28).min_w(0).px(8).gap(9).items_center().rounded(7)
-        .text_size(12.5).text_color(t.muted).hover(s => s.bg(t.hover).text_color(t.foreground)).cursor_pointer().on_click(openMachines)
-        .child(icon(machine ? "server" : "monitor", 15))
-        .child(div().min_w(0).truncate().child(label)).child(icon("chevron-down", 13)))
-      .child(settings);
+    if (narrow) return h_flex().size_full().items_center().justify_center().child(settings.w(22));
+    return h_flex().size_full().pl(16).pr(14).items_center().justify_end().child(settings);
   }
 
   revealSpace() {
@@ -133,15 +125,14 @@ export default class SheetSide extends View {
 
   agentList(t, narrow) {
     return v_flex().size_full().min_h(0).text_size(13)
-      .when(!narrow, el => el.child(div().h(1).mx(8).flex_none().bg(t.border)).child(this.heading(t, this.agentsTitle(t)).mx(8).mt(5)))
+      .child(div().h(1).mx(narrow ? 10 : 8).flex_none().bg(t.border))
+      .when(!narrow, el => el.child(this.heading(t, this.agentsTitle(t)).mx(8).mt(5)))
+      .when(narrow, el => el.child(div().h(6).flex_none()))
       .when(!narrow && agents().length === 0, el => el.child(div().px(16).text_size(12).line_height("18px").text_color(t.dim)
         .tooltip("Older versions and agents inside tmux may not report it.")
         .child("Agents show up here once they report their status.")))
       .child(v_flex().id("sheet-agents").flex_1().min_h(0).px(narrow ? 0 : 8)
-        .overflow_y_scrollbar().mode("hover").children(this.agents.rows(t, narrow)))
-      .when(narrow, el => el.child(h_flex().h(28).flex_none().items_center().justify_center()
-        .child(div().id("sheet-agents-expand").text_color(t.dim).hover(s => s.text_color(t.foreground)).tooltip("Expand sidebar")
-          .on_click(toggleSidebar).child("»"))));
+        .overflow_y_scrollbar().mode("hover").children(this.agents.rows(t, narrow)));
   }
 
   render() {

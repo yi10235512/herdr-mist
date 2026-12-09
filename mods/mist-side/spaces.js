@@ -94,6 +94,16 @@ function glyph(status) {
   return status === "blocked" || status === "done" ? "●" : "·";
 }
 
+// Focus is an outline so it never reads as a status colour.
+export const railRing = (el, on) => on ? el.border(1).border_color("#ffffff55") : el;
+
+// Folded rail: status is the cell's background, not a second mark beside the icon.
+export function railTint(t, status, selected) {
+  const c = status === "blocked" || status === "done" || status === "working" ? t[status] : null;
+  if (!c) return selected ? t.selected : null;
+  return c + "2e";
+}
+
 function tone(t, status) {
   return t[status] ?? t.unknown;
 }
@@ -444,7 +454,7 @@ export class SpaceList {
       const badge = div().absolute().right(-3).bottom(-2).size(6).rounded(3).border_1().border_color(t.chrome).bg(connected ? t.ansi2 : t.dim);
       const head = h_flex().id(`machine-${m ?? "local"}`).h(26).flex_none().px(collapsed ? 0 : 8).gap(7).items_center().text_size(11).text_color(t.dim)
         .when(collapsed, el => el.mt(4).w(RAIL_CELL).justify_center().rounded(6).tooltip(login ? `${m} needs a login: run ${login}. Click for Copy.` : m ? `${m} · ${connected ? "connected" : (machine?.state ?? "asleep").replace(/_/g, " ")}` : "This computer"))
-        .cursor_pointer().hover(s => s.bg(t.hover))
+        .cursor_pointer().when(collapsed, el => el.hover(s => s.bg(t.hover))) // open list: no hover fill, like the Agents group labels
         .on_click((_e, cx) => {
           if (collapsed && login) { run("app.settings", { section: "machines" }); return; }
           folded ? this.folded.delete(m) : this.folded.add(m);
@@ -585,22 +595,22 @@ export class SpaceList {
     const emoji = EMOJI.exec(w.name)?.[0];
     return railCell(h_flex()
       .id(`space-${w.id}`)
+      .my(2)
       .relative()
-      .w(RAIL_CELL)
-      .h(26)
-      .rounded(6)
+      .size(30)
+      .rounded(7)
       .justify_center()
       .items_center()
-      .when(w.active, (el) => el.bg(t.selected))
+      .when(Boolean(railTint(t, w.status, w.active)), (el) => el.bg(railTint(t, w.status, w.active)))
       .when(!w.active, (el) => el.hover((s) => s.bg(t.hover)))
+      .when(w.active, (el) => railRing(el, true))
       .on_click(() => run("space.select", { id: w.id }))
       .on_mouse_down("right", () => this.menu(w))
       .tooltip(w.name)
       // The same mark as the open list (the color dot a size up), so a folded space is still recognised.
       .child(lettersOn() ? letterMark(w.name, fill, 18, 10.5)
         : emoji ? div().text_size(14).child(emoji)
-        : div().size(12).rounded(4).bg(fill).opacity(w.active ? 1 : 0.75))
-      .child(div().absolute().right(2).text_size(10).text_color(tone(t, w.status)).child(glyph(w.status))));
+        : div().size(12).rounded(4).bg(fill).opacity(w.active ? 1 : 0.75)));
   }
 
   rows(t, collapsed, sp) {

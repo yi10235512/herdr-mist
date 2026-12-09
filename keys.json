@@ -1,6 +1,7 @@
 {
   "global": {
-    "ctrl-b": "mist-bar.open"
+    "ctrl-b": "mist-bar.open",
+    "cmd-b": "mist-side.toggle"
   },
   "terminal": {
     "ctrl-b": "mist-bar.open"

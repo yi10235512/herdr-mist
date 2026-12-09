@@ -24,7 +24,7 @@ A dark "liquid glass" layout for Herdr: translucent rounded cards floating over 
 - `layouts/mist.json`: root column/row tree. Mods used: `mist-side` (sidebar; `part` props `top`, `lists`, `gear`), `mist-tabs` (tab bar and `+` menu via `mist-menu`), `mist-pane` (pane headers), `mist-bar` (footbar), plus Herdr's own `files` and `changes`.
 - It also relies on Herdr's built-in `agents` and `menu` mods.
 - Keep the node tree under 16 levels of nesting.
-- `keys.json` holds only the `ctrl-b` bindings; merge them into your own, asking before replacing a key you already use.
+- `keys.json` holds only the `ctrl-b` bindings and `cmd-b` (`mist-side.toggle`, the same fold as the sidebar button); merge them into your own, asking before replacing a key you already use.
 
 ## Optional: A11y reference
 

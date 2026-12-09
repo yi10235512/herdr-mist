@@ -1,5 +1,6 @@
 import { div, image, svg } from "gpui-kit";
 import { h_flex, v_flex } from "gpui-base";
+import { railTint, railRing } from "./spaces.js";
 import { agents, terminals, panes, focused, spaces, hc, run, shared, setAgentOrder, window, layoutOptions } from "herdr";
 
 const rank = { blocked: 4, done: 3, working: 2, idle: 1 };
@@ -50,6 +51,31 @@ function age(ms) {
   return hours < 24 ? `${hours}h` : `${Math.floor(hours / 24)}d`;
 }
 
+// A working Claude hops the way Pixbuddy's Clawd does: stands a while, crouches (corners clipped,
+// body sunk onto its legs), springs up with the legs drawn in, crouches once more, stands again.
+// One SVG per pose (clawd-*.svg), each a single outline, so there are no seams between parts and the
+// two eyes are exact mirrors.
+const CLAWD = "#D97757";
+const CYCLE = [["stand", 1000], ["squash", 120], ["hop", 220], ["squash", 110]];
+const CYCLE_MS = CYCLE.reduce((sum, [, ms]) => sum + ms, 0);
+const isClawd = program => Boolean(program?.icon?.includes("claude"));
+function clawdPose(address, now = Date.now()) {
+  let h = 0;
+  for (const ch of address) h = (h * 31 + ch.charCodeAt(0)) % CYCLE_MS; // each agent on its own beat
+  let t = (now + h) % CYCLE_MS;
+  for (const [pose, ms] of CYCLE) { if (t < ms) return pose; t -= ms; }
+  return "stand";
+}
+function clawd(size, pose) {
+  return image(`mods/mist-side/clawd-${pose}.svg`).size(size).flex_none();
+}
+const workingClawd = (a, size) => a.status === "working" && isClawd(a.program) ? clawd(size, clawdPose(a.address)) : null;
+
+// Other programs' icons keep a plain hop while working.
+const bounce = (pic, working) => working && pic
+  ? div().relative().flex_none().loop("top", { from: 0, to: -3, period: 600, easing: "ease-out" }).child(pic)
+  : pic;
+
 function appIcon(program, size, t) {
   if (!program?.icon) return null;
   return program.tint
@@ -61,8 +87,8 @@ function mark(t, status, compact = false) {
   if (status === "blocked") return h_flex().h(18).px(compact ? 4 : 6).flex_none().items_center().justify_center().rounded(5)
     .bg(t.blocked + "26").text_color(t.blocked).text_size(10.5).font_semibold().child(compact ? "!" : "Needs you");
   const slot = h_flex().w(14).flex_none().items_center().justify_center();
-  if (status === "working") return slot.child(svg("mods/workspace-chrome/spinner.svg").size(12).text_color(t.working).spin(900));
   const dot = div().size(7).rounded_full();
+  if (status === "working") return slot.child(dot.bg(t.working).loop("opacity", { from: 1, to: 0.3, period: 1400 }));
   if (status === "idle") return slot.child(dot.border(1.5).border_color(t.idle ?? t.dim));
   return status === "done" ? slot.child(dot.bg(t.done)) : slot;
 }
@@ -90,6 +116,12 @@ export class AgentList {
     if (!this.changed || typeof this.changed !== "object" || Array.isArray(this.changed)) this.changed = {};
 
     if (persist) cx.timer.every(30000, cx => { if (window()?.visible && agents().length) cx.notify(); });
+    // Repaint only when a working Claude changes pose, not on every tick.
+    if (persist) cx.timer.every(40, cx => {
+      if (!window()?.visible) return;
+      const beat = agents().filter(a => a.status === "working" && isClawd(a.program)).map(a => clawdPose(a.address)).join();
+      if (beat !== this.beat) { this.beat = beat; if (beat) cx.notify(); }
+    });
   }
 
   restorePins(all) {
@@ -192,14 +224,14 @@ export class AgentList {
     };
     const duration = age(now - this.changed[a.address].at);
     const machine = a.address.includes("/") ? a.address.split("/")[0] : null;
-    const pic = appIcon(a.program, 15, t);
+    const pic = appIcon(a.program, 18, t);
     const full = byPriority || a.pinned;
     const title = full ? a.space_name || label : detail ?? (/^\d+$/.test(label) ? a.program?.name || label : label);
     const helperStatus = members.reduce((top, kid) => urgency(kid.status) > urgency(top) ? kid.status : top, null);
     // Every row has two lines: name and status mark on the first, git branch (when the pane has one) and
     // age on the second; the icon sits on the first line.
     const branch = panes().find(p => p.pane === a.pane)?.branch ?? null;
-    const iconEl = pic ? div().id(`agent-icon-${a.address}`).flex_none().child(pic)
+    const iconEl = pic ? div().id(`agent-icon-${a.address}`).flex_none().child(workingClawd(a, 18) ?? bounce(pic, a.status === "working"))
       .when(members.length > 0 && !forced, icon => icon.on_click(toggle)) : null;
     const nameEl = h_flex().flex_1().min_w(0).items_center().gap(5)
       .child(div().min_w(0).max_w(full && detail ? 112 : 200).truncate().text_color(a.status === "idle" && !a.focused ? t.muted : t.foreground).child(title))
@@ -252,7 +284,7 @@ export class AgentList {
       .children(lines.map(line => div().self_start().mt(-4).w(9).h(17).mr(4).flex_none()
         .when(Boolean(line), el => el.border_l(1.5).border_color(t.input))
         .when(line === "└" || line === "├", el => el.border_b(1.5).rounded_bl(6))))
-      .when(Boolean(pic), el => el.child(div().mr(8).child(pic)))
+      .when(Boolean(pic), el => el.child(div().mr(8).child(bounce(pic, status === "working"))))
       .child(div().flex_1().min_w(0).truncate().text_color(k.address === shown ? t.foreground : t.muted).child(k.name || k.template || k.program?.name || k.address))
       .child(mark(t, status, byPriority));
   }
@@ -301,11 +333,10 @@ export class AgentList {
     const ordered = [...pinned, ...rest];
     setAgentOrder(ordered.map(({ agent }) => agent.address));
     // A fixed cell centered in the rail: the rail is wider where window buttons sit above it.
-    if (rail) return ordered.map(({ agent: a }, i) => h_flex().flex_none().justify_center().child(h_flex().id(`agent-${a.address}`).w(36).h(26).px(1).gap(3)
-      .rounded(6).flex_none().items_center().when(a.focused, el => el.bg(t.selected)).hover(s => s.bg(t.hover))
+    if (rail) return ordered.map(({ agent: a }, i) => h_flex().flex_none().justify_center().child(h_flex().id(`agent-${a.address}`).size(30).my(2)
+      .rounded(7).when(a.focused, el => railRing(el, true)).flex_none().items_center().justify_center().when(Boolean(railTint(t, a.status, a.focused)), el => el.bg(railTint(t, a.status, a.focused))).hover(s => s.bg(t.hover))
       .tooltip(`${a.space_name} · ${a.tab_name}`).on_click(() => run("pane.focus", { pane: a.pane }))
-      .child(h_flex().flex_1().min_w(0).justify_end().child(appIcon(a.program, 15, t) ?? div().text_color(a.focused ? t.foreground : t.muted).child(String(i + 1))))
-      .child(mark(t, a.status, true))));
+      .child(div().flex_none().mt(1).child(workingClawd(a, 18) ?? bounce(appIcon(a.program, 18, t), a.status === "working") ?? div().text_color(a.focused ? t.foreground : t.muted).child(String(i + 1))))));
 
     const titles = labelsFor(ordered.map(({ agent }) => agent));
     const shown = focused()?.agent;
