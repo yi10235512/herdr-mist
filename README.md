@@ -39,3 +39,7 @@ If they say no, do nothing. Run `setup.sh` again later to add it, or `mods/a11y/
 `python3 -I tools/a11y-manifest.py` rebuilds the page list (`mods/a11y/manifest.json`, `index.tsv`, `urls.txt`) for maintainers.
 
 In the A11y panel, `Ctrl/Cmd+F` or the magnifier next to the w3.org link searches the open page; the current match is filled, the others underlined.
+
+## Vault (read-only notes)
+
+A **Vault** button next to Files and Changes reads a folder of Markdown notes, like an Obsidian vault: folder tree, search over names and text (`#tag` filters by front-matter tags), `[[wikilinks]]`, and `Ctrl/Cmd+F` inside a note. Click **Choose folder…** the first time; the gear sets which folders to leave out (`Raw`, `drafts/*`, ...). The choice is kept in `~/.config/herdr-app/mist-vault.json`. It never writes to your notes.

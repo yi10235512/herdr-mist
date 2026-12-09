@@ -5,11 +5,11 @@ A dark "liquid glass" layout for Herdr: translucent rounded cards floating over 
 ## What you see
 
 - **Window:** the background image `backgrounds/mist.png` (cover), 8px padding, 6px gap between cards, no title bar; traffic lights at `[22, 24]`.
-- **Sidebar (260px):** a `chrome` card, 1px `border`, radius 12. Top row: a search field ("Search or run", opens the palette) and the sidebar toggle. Below: Spaces list with a `+`, then Agents grouped by status (Working, Blocked, ...). Bottom row: a machine selector (monitor icon, name, chevron; opens a machine popup) on the left and a Settings gear on the right (accent dot when an update is ready).
+- **Sidebar (260px):** a `chrome` card, 1px `border`, radius 12. Top row: a search field ("Search or run", opens the palette) and the sidebar toggle. Below: Spaces list with a `+`, then Agents grouped by status (Working, Blocked, ...). Bottom row: just a Settings gear on the right (accent dot when an update is ready); machines are managed in Settings, so there is no machine selector.
 - **Tab bar:** a card with tabs, `+` (opens the New menu), and Files / Changes toggles on the right.
 - **Panes:** each pane is a card with its own header; terminals use `terminal_padding [14, 10]` and a transparent terminal background so the card colour shows.
 - **Footbar:** current folder and branch on the left; "need you" count, the palette hint, date and clock on the right. 18px side margins.
-- **Right panel:** Files / Changes, hidden until toggled. An **A11y** button joins them only after the optional download below.
+- **Right panel:** Files / Changes, hidden until toggled. A **Vault** button joins them (a read-only reader for a folder of Markdown notes, set up in the panel itself), and an **A11y** button only after the optional download below.
 - **Colours:** `themes/mist-dark.json` only. Translucent: `chrome #15171d4d`, `input #1c1f268c`, `border #ffffff1f`, `raised #ffffff1c`, `popover #2b2f3df5`, `surface #24272ef7`. The layout is dark only: it pins `"theme": "mist-dark"`.
 
 ## How it behaves
@@ -25,6 +25,10 @@ A dark "liquid glass" layout for Herdr: translucent rounded cards floating over 
 - It also relies on Herdr's built-in `agents` and `menu` mods.
 - Keep the node tree under 16 levels of nesting.
 - `keys.json` holds only the `ctrl-b` bindings and `cmd-b` (`mist-side.toggle`, the same fold as the sidebar button); merge them into your own, asking before replacing a key you already use.
+
+## Vault panel
+
+The Vault button opens a read-only Markdown reader (an Obsidian-style vault). Until a folder is chosen it shows a "Choose folder…" button (the system folder picker); the choice and the excluded folders are saved to `<Herdr folder>/mist-vault.json` (`{"path": "...", "exclude": ["Raw"]}`; the gear in the panel edits both). It shows a folder tree, searches names and text (`#tag` filters by front-matter tags), renders `[[wikilinks]]`, and has find-in-note (Ctrl/Cmd+F). It follows changes on disk. It never writes to the notes and never touches the network; it reads files under the chosen folder and lists them with `find` (`sh`) or PowerShell on Windows. Nothing to ask the person: it does nothing until they pick a folder.
 
 ## Optional: A11y reference
 

@@ -241,6 +241,16 @@
                               "bare": true
                             }
                           }
+                        },
+                        {
+                          "id": "vault",
+                          "type": "block",
+                          "content": {
+                            "mod": "vault",
+                            "props": {
+                              "bare": true
+                            }
+                          }
                         }
                       ],
                       "active": "files"
