@@ -2,6 +2,14 @@
 
 A dark "liquid glass" layout for Herdr: translucent rounded cards floating over a soft blue-violet gradient. Left sidebar (search, spaces, agents), a tab bar card on top, the terminal area in the middle, a footbar at the bottom, and an optional Files / Changes panel on the right.
 
+## Installation and updates
+
+Asked to add this layout, first see whether Mist is already installed from this repo: the Herdr folder has `layouts/mist.json` and `mods/mist-side/mod.json`. If so this is an **update**, not a new add: do not rename anything and do not install a second copy. A `mist` layout that does not use the `mist-*` mods is someone else's: follow Herdr's rename procedure for that.
+
+To update, read `scripts/update.sh`, tell the person it will replace this repo's files in the Herdr folder (a file that differs is copied to `.bak-mist-update-<time>/` first) and wait for a yes. Then `git clone --depth 1 https://github.com/yi10235512/herdr-mist <tmp>` and `sh <tmp>/scripts/update.sh` (`--dry-run` lists what would change). It covers `layouts/mist.json` and `.svg`, every `mods/<name>/` in this repo (`mist-*`, `a11y`, `vault`), the theme and the background, runs `herdr-app check` on each mod it changed, and refreshes the A11y skill only if it is already installed.
+
+Never touch: `keys.json` (the script only says when the `ctrl-b` binding is missing; merge it only with the person's yes), `mist-vault.json` (their Vault folder and exclusions), `mist-a11y/` (downloaded references; nothing is downloaded again), their other layouts and mods, and which layout is selected. Without `sh` (Windows without Git Bash), copy the same files by hand after backing up the ones you replace.
+
 ## What you see
 
 - **Window:** the background image `backgrounds/mist.png` (cover), 8px padding, 6px gap between cards, no title bar; traffic lights at `[22, 24]`.
@@ -46,6 +54,7 @@ Only if they say yes: `sh <Herdr folder>/mods/a11y/setup.sh --yes` (needs `curl`
 
 ## Done when
 
+- After an update: `scripts/update.sh` printed `check ok` for every mod it changed and `herdr-app status` shows no errors.
 - If the person wanted the A11y reference: `sh <Herdr folder>/mods/a11y/setup.sh --status` shows both as installed and the A11y button opens the panel.
 - `herdr-app check` passes for each of the five `mist-*` mods.
 - `layout.switch {name: "mist"}` shows the sidebar, tab bar, panes and footbar over the gradient background with no errors in `herdr-app status`.

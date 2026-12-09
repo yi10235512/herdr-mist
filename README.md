@@ -10,6 +10,22 @@ Paste this to your agent in Herdr:
 Read ~/.config/herdr-app/AGENTS.md, then add this layout: https://github.com/yi10235512/herdr-mist/tree/main
 ```
 
+## Update
+
+Herdr has no update step of its own, and asking an agent to "add this layout" again makes it rename the new copy. To update an installed Mist:
+
+```
+git clone --depth 1 https://github.com/yi10235512/herdr-mist /tmp/herdr-mist
+sh /tmp/herdr-mist/scripts/update.sh --dry-run   # what would change
+sh /tmp/herdr-mist/scripts/update.sh
+```
+
+It replaces the layout, the `mist-*`, `a11y` and `vault` mods, the theme and the background; a file that differs from yours is copied to `~/.config/herdr-app/.bak-mist-update-<time>/` first. It never touches `keys.json`, `mist-vault.json`, `mist-a11y/` or your other layouts and mods, and it deletes nothing. Or paste this to your agent:
+
+```
+Read ~/.config/herdr-app/AGENTS.md, then update my installed Mist layout from https://github.com/yi10235512/herdr-mist/tree/main. This is an update, not a new add: do not rename anything. Follow "Installation and updates" in its RECIPE.md, and keep my keys.json, mist-vault.json and mist-a11y.
+```
+
 ## Keys
 
 Press `ctrl-b`, then a key (the footbar lists them). Press `ctrl-b` twice to send a real `ctrl-b` to the program.
