@@ -23,13 +23,13 @@ Never touch: `keys.json` (the script only says when the `ctrl-b` binding is miss
 ## How it behaves
 
 - Agent status (working, blocked, done, idle) shows as a coloured dot / spinner on the space and the agent row.
-- Keys after `ctrl-b` (the footbar lists them): `c` new tab, `%` / `"` split, `x` close, `hjkl` focus, `z` zoom, `!` move the pane into its own tab, `e` show or hide a persistent nvim pane on the right. Clicking a file link in a terminal opens it in that nvim (needs `nvim` on the `PATH`).
+- Keys after `ctrl-b` (the footbar lists them): `c` new tab, `%` / `"` split, `x` close, `hjkl` focus, `z` zoom, `!` move the pane into its own tab, `e` show or hide a persistent nvim pane on the right. Clicking a file link in a terminal opens it in that nvim, and so does clicking a file in the Files panel. On a remote space nvim runs on that machine. Needs `nvim` on the `PATH` of each machine used.
 - `ctrl-b` opens the footbar prefix mode (`mist-bar.open`); a second `ctrl-b` sends the prefix through (`keys.json`).
 - The `+` menu (`mist-menu`) paints an opaque copy of the background gradient first and then a translucent card on top, so no pane text shows through.
 
 ## Built from
 
-- `layouts/mist.json`: root column/row tree. Mods used: `mist-side` (sidebar; `part` props `top`, `lists`, `gear`), `mist-tabs` (tab bar and `+` menu via `mist-menu`), `mist-pane` (pane headers), `mist-bar` (footbar), plus Herdr's own `files` and `changes`.
+- `layouts/mist.json`: root column/row tree. Mods used: `mist-side` (sidebar; `part` props `top`, `lists`, `gear`), `mist-tabs` (tab bar and `+` menu via `mist-menu`), `mist-pane` (pane headers), `mist-bar` (footbar), `mist-files` (a modified copy of Herdr's `files`, Apache-2.0, see its `LICENSE-APACHE`: clicking a file opens it in mist-bar's nvim), plus Herdr's own `changes`.
 - It also relies on Herdr's built-in `agents` and `menu` mods.
 - Keep the node tree under 16 levels of nesting.
 - `keys.json` holds only the `ctrl-b` bindings and `cmd-b` (`mist-side.toggle`, the same fold as the sidebar button); merge them into your own, asking before replacing a key you already use.
@@ -50,7 +50,7 @@ Only if they say yes: `sh <Herdr folder>/mods/a11y/setup.sh --yes` (needs `curl`
 - The "Go to space or tab…" panel (`picker`) is a built-in mod. In the original setup its `mod.json` overlay was tweaked to `offset 59, width 620` so it lines up with the palette; this repo does not ship that tweak.
 - The "Search or run" palette is native and only takes its colour from the theme's `popover`.
 - `svg()` icons take colour only through `currentColor`.
-- Mods run programs: `mist-side` runs `git rev-parse` (worktree detection) and Herdr's `hc` CLI (machines, pin labels); `mist-bar` runs `hc keys` for the prefix mode. `mist-bar` also runs `nvim` and `herdr-app do` (the nvim pane, files from links). None of the mods fetch from the network by themselves; only the optional `mods/a11y/sync.sh` does, and only when run (see below).
+- Mods run programs: `mist-side` runs `git rev-parse` (worktree detection) and Herdr's `hc` CLI (machines, pin labels); `mist-bar` runs `hc keys` for the prefix mode. `mist-bar` also runs `nvim`, `herdr-app do` and `hc run` / `hc get` / `hc kill` (the nvim pane, files from links), and on a remote machine `test`, `mkdir`, `rm` and `nvim` through `exec`. `mist-files` runs `sh -c` to append failures to `~/.local/share/mist-nvim/errors.log`. The two mods talk through the shared keys `mist-nvim.open` / `mist-nvim.opened` and the command `mist-bar.open-file`. None of the mods fetch from the network by themselves; only the optional `mods/a11y/sync.sh` does, and only when run (see below).
 
 ## Done when
 

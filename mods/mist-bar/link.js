@@ -35,6 +35,7 @@ export async function handleLink({ link, source }) {
     const raw = link.raw.replace(/(:\d+){1,2}$/, "").replace(/#L\d+(-L?\d+)?$/, "");
     path = raw.startsWith("/") ? raw : `${source.cwd}/${raw.replace(/^\.\//, "")}`;
   }
-  if (!path || (await exec("test", ["-f", path])).code !== 0) return "pass";
+  // A remote terminal's file is checked (and opened, see nvim.js) on its machine.
+  if (!path || (await exec("test", ["-f", path], source.machine ? { on: source.machine } : undefined)).code !== 0) return "pass";
   return (await openInNvim(source, path, link.line)) ? "handled" : "pass";
 }

@@ -1,6 +1,6 @@
 import { View, div, svg } from "gpui-kit";
 import { h_flex } from "gpui-base";
-import { toggleNvim, popPane } from "./nvim.js";
+import { toggleNvim, popPane, openRequested } from "./nvim.js";
 import { agents, focused, keys, panes, window, hc, nextCommand, run, spaces, theme } from "herdr";
 
 // Mist prefix bar: a slim line of text at the bottom of the window.
@@ -60,6 +60,7 @@ export default class MistBar extends View {
         else if (command === "send-prefix") this.send("ctrl+b", cx);
         else if (command === "nvim") toggleNvim();
         else if (command === "pop") popPane();
+        else if (command === "open-file") openRequested();
       }
     });
     // Clicking somewhere else takes the keyboard away: stop waiting for a key.

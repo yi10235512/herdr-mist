@@ -42,7 +42,9 @@ Press `ctrl-b`, then a key (the footbar lists them). Press `ctrl-b` twice to sen
 
 Clicking a file link in a terminal (`path`, `path:12`, relative or absolute) opens it in that nvim, starting and showing it first if needed. A bare filename such as `keys.json` is never passed to mods by Herdr, so write `./keys.json` or include a folder. URLs and missing files keep Herdr's usual behavior.
 
-nvim keeps running when its pane is hidden, so buffers and cursor stay. It needs `nvim` on your `PATH`; its sockets live in `~/.local/share/mist-nvim/`.
+Clicking a file in the Files panel opens it in the same nvim (on the space's machine for a remote space). If nvim can't open it, a toast says why and the panel falls back to its read-only preview; failures are appended to `~/.local/share/mist-nvim/errors.log`.
+
+nvim keeps running when its pane is hidden, so buffers and cursor stay. It needs `nvim` on your `PATH` on each machine you use it from (remote spaces start nvim there with `hc run --on`); its sockets live in `~/.local/share/mist-nvim/`.
 
 ## A11y reference (optional)
 

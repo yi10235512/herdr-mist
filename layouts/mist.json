@@ -216,7 +216,7 @@
                           "id": "files",
                           "type": "block",
                           "content": {
-                            "mod": "files",
+                            "mod": "mist-files",
                             "props": {
                               "bare": true
                             }
