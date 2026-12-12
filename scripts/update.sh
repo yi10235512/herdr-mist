@@ -1,5 +1,6 @@
 #!/bin/sh
-# Updates an installed Mist to the files in this checkout. Needs only POSIX sh, cp, cmp and mkdir.
+# Updates an installed Mist to the files in this checkout. Needs only POSIX sh, cp, cmp and mkdir
+# (git, when there, limits the copy to tracked files).
 #
 #   git clone --depth 1 https://github.com/yi10235512/herdr-mist /tmp/herdr-mist
 #   sh /tmp/herdr-mist/scripts/update.sh [--dry-run]
@@ -25,14 +26,19 @@ done
 
 stamp=$(date +%Y%m%d-%H%M%S)
 backup="$home/.bak-mist-update-$stamp"
-changed=0; added=0; same=0
+changed=0; added=0; same=0; failed=0
 changed_mods=""
 
-# Every file the repo ships, as paths relative to the repo root.
+# Every file the repo ships, as paths relative to the repo root. In a git checkout that is what git
+# tracks, so editor and herdr-app check leftovers (jsconfig.json, gpui-kit.d.ts, .DS_Store) stay behind.
 files() {
   (cd "$src" && {
     ls layouts/mist.json layouts/mist.svg themes/mist-dark.json backgrounds/mist.png 2>/dev/null
-    find mods -type f
+    if command -v git >/dev/null 2>&1 && git rev-parse --is-inside-work-tree >/dev/null 2>&1; then
+      git -c core.quotepath=off ls-files -- mods
+    else
+      find mods -type f ! -name .DS_Store ! -name jsconfig.json ! -name gpui-kit.d.ts
+    fi
   })
 }
 
@@ -41,20 +47,28 @@ trap 'rm -f "$list"' EXIT
 files > "$list"
 while read -r rel; do
   from="$src/$rel"; to="$home/$rel"
+  [ -f "$from" ] || continue
   if [ ! -e "$to" ]; then
-    added=$((added + 1)); action=add
+    action=add
   elif cmp -s "$from" "$to"; then
     same=$((same + 1)); continue
   else
-    changed=$((changed + 1)); action=replace
+    action=replace
   fi
+  if [ "$dry" = 1 ]; then
+    echo "  would $action: $rel"
+  else
+    # Never overwrite a file whose backup failed: skip it and say so.
+    if [ "$action" = replace ] && ! { mkdir -p "$backup/$(dirname "$rel")" && cp -p "$to" "$backup/$rel"; }; then
+      echo "  SKIPPED (could not back it up first): $rel" >&2; failed=$((failed + 1)); continue
+    fi
+    if ! { mkdir -p "$(dirname "$to")" && cp -p "$from" "$to"; }; then
+      echo "  FAILED to copy: $rel" >&2; failed=$((failed + 1)); continue
+    fi
+  fi
+  if [ "$action" = add ]; then added=$((added + 1)); else changed=$((changed + 1)); fi
   mod=$(printf '%s' "$rel" | sed -n 's|^mods/\([^/]*\)/.*|\1|p')
   [ -n "$mod" ] && case " $changed_mods " in *" $mod "*) ;; *) changed_mods="$changed_mods $mod" ;; esac
-  if [ "$dry" = 1 ]; then echo "  would $action: $rel"; continue; fi
-  if [ "$action" = replace ]; then
-    mkdir -p "$backup/$(dirname "$rel")" && cp -p "$to" "$backup/$rel"
-  fi
-  mkdir -p "$(dirname "$to")" && cp -p "$from" "$to"
 done < "$list"
 
 echo
@@ -63,6 +77,7 @@ if [ "$dry" = 1 ]; then
 else
   echo "Updated: $changed replaced, $added added, $same already current."
   [ "$changed" -gt 0 ] && echo "Replaced files were copied to $backup first (diff them to see local edits)."
+  [ "$failed" -gt 0 ] && echo "$failed file(s) were left as they were because of an error above (check permissions and disk space, then run again)." >&2
 fi
 
 # keys.json is yours: only say what is missing.
@@ -90,4 +105,5 @@ if [ "$dry" = 0 ] && [ -n "$changed_mods" ] && command -v herdr-app >/dev/null 2
 fi
 
 [ "$dry" = 0 ] && echo && echo "Herdr reloads changed mods by itself. If the layout looks unchanged, switch away and back (layout.switch) or restart Herdr."
+[ "$failed" -gt 0 ] && exit 1
 exit 0

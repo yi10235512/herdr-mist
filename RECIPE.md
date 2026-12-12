@@ -18,7 +18,7 @@ Never touch: `keys.json` (the script only says when the `ctrl-b` binding is miss
 - **Panes:** each pane is a card with its own header; terminals use `terminal_padding [14, 10]` and a transparent terminal background so the card colour shows.
 - **Footbar:** current folder and branch on the left; "need you" count, the palette hint, date and clock on the right. 18px side margins.
 - **Right panel:** Files / Changes, hidden until toggled. A **Vault** button joins them (a read-only reader for a folder of Markdown notes, set up in the panel itself), and an **A11y** button only after the optional download below.
-- **Colours:** `themes/mist-dark.json` only. Translucent: `chrome #15171d4d`, `input #1c1f268c`, `border #ffffff1f`, `raised #ffffff1c`, `popover #2b2f3df5`, `surface #24272ef7`. The layout is dark only: it pins `"theme": "mist-dark"`.
+- **Colours:** `themes/mist-dark.json` only: indigo tints taken from the background, periwinkle accent `#a8b4ff`, text `#e6e3f5`, terminal ANSI from Tokyo Night. Translucent: `chrome #1a173059`, `input #1d1a338c`, `border #ffffff21`, `raised #ffffff1e`, `selected #a8b4ff29`, `popover #262338f5`, `surface #1f1d2ef2`. The layout is dark only: it pins `"theme": "mist-dark"`.
 
 ## How it behaves
 
