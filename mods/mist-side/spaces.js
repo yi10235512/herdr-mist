@@ -1,3 +1,6 @@
+// Derived from the `sheet-side` mod shipped with the Herdr app (Herdr app 0.1.20, file sheet-side/spaces.js),
+// licensed under the Apache License, Version 2.0 (see LICENSE and NOTICE in the repository root).
+// This file was modified for the Mist layout; it is not part of Herdr.
 // Workspace spaces adapted from Herdr's shipped spaces mod. Worktrees sit under their checkout,
 // grouped by machine when more than one is known. After a space's name, the repo
 // its first terminal is in now, only where unusual: branch, ahead/behind. Agent state lives in the agents list, not here. Click to

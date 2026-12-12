@@ -1,0 +1,23 @@
+Herdr Mist
+Copyright the Herdr Mist authors.
+
+This repository is licensed under the Apache License, Version 2.0 (see LICENSE).
+
+Parts of it are modified copies of mods shipped with the Herdr app (https://herdr.dev), which is
+licensed under the Apache License, Version 2.0. Those files were changed for Mist and carry a notice
+at the top saying so:
+
+  mods/mist-files/       <- files            (also see mods/mist-files/LICENSE-APACHE)
+  mods/mist-side/        <- sheet-side       (sidebar.js <- sheet-tabs/sidebar.js)
+  mods/mist-tabs/        <- sheet-tabs
+  mods/mist-pane/        <- sheet-pane
+  mods/mist-menu/        <- new-menu
+
+These icons are copied unchanged from Herdr's sheet-tabs mod:
+
+  mods/mist-tabs/foot-left.svg
+  mods/mist-tabs/foot-right.svg
+  mods/mist-tabs/preview.svg
+
+The Herdr copies were taken from Herdr app 0.1.20. Herdr's own copyright notices, if any, belong to
+their owners. mods/a11y, mods/vault and mods/mist-bar are original to this repository.

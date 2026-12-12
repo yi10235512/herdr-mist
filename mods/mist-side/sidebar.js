@@ -1,3 +1,6 @@
+// Derived from the `sheet-tabs` mod shipped with the Herdr app (Herdr app 0.1.20, file sheet-tabs/sidebar.js),
+// licensed under the Apache License, Version 2.0 (see LICENSE and NOTICE in the repository root).
+// This file was modified for the Mist layout; it is not part of Herdr.
 import { layout, layoutOptions, run, setShared, shared, window } from "herdr";
 
 export const SIDEBAR = { id: "sidebar" };

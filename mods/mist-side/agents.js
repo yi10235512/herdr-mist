@@ -1,3 +1,6 @@
+// Derived from the `sheet-side` mod shipped with the Herdr app (Herdr app 0.1.20, file sheet-side/agents.js),
+// licensed under the Apache License, Version 2.0 (see LICENSE and NOTICE in the repository root).
+// This file was modified for the Mist layout; it is not part of Herdr.
 import { div, image, svg } from "gpui-kit";
 import { h_flex, v_flex } from "gpui-base";
 import { railTint, railRing } from "./spaces.js";

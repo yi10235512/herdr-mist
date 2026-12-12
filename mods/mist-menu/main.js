@@ -1,3 +1,6 @@
+// Derived from the `new-menu` mod shipped with the Herdr app (Herdr app 0.1.20, file new-menu/main.js),
+// licensed under the Apache License, Version 2.0 (see LICENSE and NOTICE in the repository root).
+// This file was modified for the Mist layout; it is not part of Herdr.
 import { View, div, svg, image } from "gpui-kit";
 import { h_flex, v_flex } from "gpui-base";
 import { theme, settings, spaces, panes, knownAgents, run, openOverlay, closeOverlay, props, window, keys, shared, setShared } from "herdr";
