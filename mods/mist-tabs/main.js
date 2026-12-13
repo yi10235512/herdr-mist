@@ -3,7 +3,7 @@
 // This file was modified for the Mist layout; it is not part of Herdr.
 import { View, div, svg, image } from "gpui-kit";
 import { Button, h_flex, Scrollbar, ScrollHandle } from "gpui-base";
-import { spaces, panes, checking, run, openOverlay, theme, window, shared, setShared, layout, settings, readTextFile, appHome } from "herdr";
+import { spaces, panes, checking, nextCommand, run, openOverlay, theme, window, shared, setShared, layout, settings, readTextFile, appHome } from "herdr";
 import { SIDEBAR, DEFAULT_SIDEBAR_WIDTH, expanded, findNode, railWidth, sidebarMode, sidebarWidthKey, resizeSidebar, rememberWidth, toggleSidebar, hideSidebar, showSidebar } from "./sidebar.js";
 
 
@@ -66,6 +66,11 @@ export default class Tabs extends View {
     cx.spawn(check);
     cx.timer.every(5000, (cx) => { cx.spawn(check); });
     this.pressed = null;
+    this.lastPanel = {}; // mist: per space, the panel toggle-panel brings back
+    // mist: keys and `herdr-app do mist-tabs.toggle-panel` close the right panel, or reopen the last one.
+    if (!checking()) cx.spawn(async (cx) => {
+      for (;;) if (await nextCommand() === "toggle-panel") this.togglePanel(cx);
+    });
     this.scroll = ScrollHandle.new();
     this.swipe = { acc: 0, steps: 0, at: 0, last: 0 };
   }
@@ -96,6 +101,16 @@ export default class Tabs extends View {
   choosePanel(space, value, cx) {
     if (space) this.savePanel(space.id, value);
     this.showPanel(value, cx);
+  }
+
+  // mist: what the toggle-panel key does.
+  togglePanel(cx) {
+    const space = spaces().find(p => p.active);
+    const root = layout();
+    const now = shownPanel(findNode(root, "panel"), findNode(root, "panel-body"));
+    if (now) return this.choosePanel(space, null, cx);
+    const back = space && (this.lastPanel[space.id] ?? "files");
+    if (back) this.choosePanel(space, back, cx);
   }
 
   syncSidebar(sidebar) {
@@ -144,6 +159,7 @@ export default class Tabs extends View {
   syncPanel(space, panel, body, enabled, cx) {
     if (!space || !panel) return;
     const now = shownPanel(panel, body);
+    if (now) this.lastPanel[space.id] = now;
     const stored = savedPanels()[space.id];
     if (space.id !== this.space) {
       const switching = this.space !== undefined;

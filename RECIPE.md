@@ -32,7 +32,7 @@ Never touch: `keys.json` (the script only says when the `ctrl-b` binding is miss
 - `layouts/mist.json`: root column/row tree. Mods used: `mist-side` (sidebar; `part` props `top`, `lists`, `gear`), `mist-tabs` (tab bar and `+` menu via `mist-menu`), `mist-pane` (pane headers), `mist-bar` (footbar), `mist-files` (a modified copy of Herdr's `files`, Apache-2.0, see its `LICENSE-APACHE`: clicking a file opens it in mist-bar's nvim), plus Herdr's own `changes`.
 - It also relies on Herdr's built-in `agents` and `menu` mods.
 - Keep the node tree under 16 levels of nesting.
-- `keys.json` holds only the `ctrl-b` bindings and `cmd-b` (`mist-side.toggle`, the same fold as the sidebar button); merge them into your own, asking before replacing a key you already use.
+- `keys.json` holds only the `ctrl-b` bindings and `cmd-b` (`mist-side.toggle`, the same fold as the sidebar button) and `cmd-shift-b` (`mist-tabs.toggle-panel`: closes the right panel, or reopens the space's last one); merge them into your own, asking before replacing a key you already use.
 
 ## Vault panel
 

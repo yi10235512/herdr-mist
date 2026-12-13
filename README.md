@@ -40,6 +40,8 @@ Press `ctrl-b`, then a key (the footbar lists them). Press `ctrl-b` twice to sen
 | `!` | move the focused pane into a tab of its own (its program keeps running) |
 | `e` | show or hide a persistent nvim in a pane on the right, one per tab |
 
+`cmd-shift-b` (no prefix) closes the right panel (Files, Changes, Vault, A11y), or reopens the last one.
+
 Clicking a file link in a terminal (`path`, `path:12`, relative or absolute) opens it in that nvim, starting and showing it first if needed. A bare filename such as `keys.json` is never passed to mods by Herdr, so write `./keys.json` or include a folder. URLs and missing files keep Herdr's usual behavior.
 
 Clicking a file in the Files panel opens it in the same nvim (on the space's machine for a remote space). If nvim can't open it, a toast says why and the panel falls back to its read-only preview; failures are appended to `~/.local/share/mist-nvim/errors.log`.
