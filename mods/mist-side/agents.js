@@ -3,7 +3,7 @@
 // This file was modified for the Mist layout; it is not part of Herdr.
 import { div, image, svg } from "gpui-kit";
 import { h_flex, v_flex } from "gpui-base";
-import { railTint, railRing } from "./spaces.js";
+import { railTint, railRing, markFill } from "./spaces.js";
 import { agents, terminals, panes, focused, spaces, hc, run, shared, setAgentOrder, window, layoutOptions } from "herdr";
 
 const rank = { blocked: 4, done: 3, working: 2, idle: 1 };
@@ -58,7 +58,6 @@ function age(ms) {
 // body sunk onto its legs), springs up with the legs drawn in, crouches once more, stands again.
 // One SVG per pose (clawd-*.svg), each a single outline, so there are no seams between parts and the
 // two eyes are exact mirrors.
-const CLAWD = "#D97757";
 const CYCLE = [["stand", 1000], ["squash", 120], ["hop", 220], ["squash", 110]];
 const CYCLE_MS = CYCLE.reduce((sum, [, ms]) => sum + ms, 0);
 const isClawd = program => Boolean(program?.icon?.includes("claude"));
@@ -69,10 +68,16 @@ function clawdPose(address, now = Date.now()) {
   for (const [pose, ms] of CYCLE) { if (t < ms) return pose; t -= ms; }
   return "stand";
 }
-function clawd(size, pose) {
-  return image(`mods/mist-side/clawd-${pose}.svg`).size(size).flex_none();
+// mist: Clawd is drawn in its agent's space colour (the mark the Spaces list shows), so the
+// space reads from the icon alone, in the folded rail too. Each pose is one path with the eyes
+// cut out, so a tinted svg keeps them.
+const agentFill = (t, a) => markFill(t, (shared("space.colors") ?? {})[a.space]);
+function clawd(size, pose, fill) {
+  return svg(`mods/mist-side/clawd-${pose}.svg`).size(size).flex_none().text_color(fill);
 }
-const workingClawd = (a, size) => a.status === "working" && isClawd(a.program) ? clawd(size, clawdPose(a.address)) : null;
+const workingClawd = (a, size, t) => a.status === "working" && isClawd(a.program) ? clawd(size, clawdPose(a.address), agentFill(t, a)) : null;
+// An idle or waiting Clawd stands still, in the same colour; other programs keep their own icon.
+const agentIcon = (a, size, t) => isClawd(a.program) ? clawd(size, "stand", agentFill(t, a)) : appIcon(a.program, size, t);
 
 // Other programs' icons keep a plain hop while working.
 const bounce = (pic, working) => working && pic
@@ -227,14 +232,14 @@ export class AgentList {
     };
     const duration = age(now - this.changed[a.address].at);
     const machine = a.address.includes("/") ? a.address.split("/")[0] : null;
-    const pic = appIcon(a.program, 18, t);
+    const pic = agentIcon(a, 18, t);
     const full = byPriority || a.pinned;
     const title = full ? a.space_name || label : detail ?? (/^\d+$/.test(label) ? a.program?.name || label : label);
     const helperStatus = members.reduce((top, kid) => urgency(kid.status) > urgency(top) ? kid.status : top, null);
     // Every row has two lines: name and status mark on the first, git branch (when the pane has one) and
     // age on the second; the icon sits on the first line.
     const branch = panes().find(p => p.pane === a.pane)?.branch ?? null;
-    const iconEl = pic ? div().id(`agent-icon-${a.address}`).flex_none().child(workingClawd(a, 18) ?? bounce(pic, a.status === "working"))
+    const iconEl = pic ? div().id(`agent-icon-${a.address}`).flex_none().child(workingClawd(a, 18, t) ?? bounce(pic, a.status === "working"))
       .when(members.length > 0 && !forced, icon => icon.on_click(toggle)) : null;
     const nameEl = h_flex().flex_1().min_w(0).items_center().gap(5)
       .child(div().min_w(0).max_w(full && detail ? 112 : 200).truncate().text_color(a.status === "idle" && !a.focused ? t.muted : t.foreground).child(title))
@@ -336,10 +341,15 @@ export class AgentList {
     const ordered = [...pinned, ...rest];
     setAgentOrder(ordered.map(({ agent }) => agent.address));
     // A fixed cell centered in the rail: the rail is wider where window buttons sit above it.
+    // mist: where the focused agent's row lands among the children this returns (the list scrolls
+    // by its direct children), and which agent it is, so the sidebar can bring it into view.
+    this.focusedKey = ordered.find(({ agent }) => agent.focused)?.agent.address ?? null;
+    this.focusedAt = -1;
+    if (rail) this.focusedAt = ordered.findIndex(({ agent }) => agent.focused);
     if (rail) return ordered.map(({ agent: a }, i) => h_flex().flex_none().justify_center().child(h_flex().id(`agent-${a.address}`).size(30).my(2)
       .rounded(7).when(a.focused, el => railRing(el, true)).flex_none().items_center().justify_center().when(Boolean(railTint(t, a.status, a.focused)), el => el.bg(railTint(t, a.status, a.focused))).hover(s => s.bg(t.hover))
       .tooltip(`${a.space_name} · ${a.tab_name}`).on_click(() => run("pane.focus", { pane: a.pane }))
-      .child(div().flex_none().mt(1).child(workingClawd(a, 18) ?? bounce(appIcon(a.program, 18, t), a.status === "working") ?? div().text_color(a.focused ? t.foreground : t.muted).child(String(i + 1))))));
+      .child(div().flex_none().mt(1).child(workingClawd(a, 18, t) ?? bounce(agentIcon(a, 18, t), a.status === "working") ?? div().text_color(a.focused ? t.foreground : t.muted).child(String(i + 1))))));
 
     const titles = labelsFor(ordered.map(({ agent }) => agent));
     const shown = focused()?.agent;
@@ -351,6 +361,7 @@ export class AgentList {
       if (groups.at(-1)?.id === id) groups.at(-1).members.push(item);
       else groups.push({ id, label: flat ? null : byPriority ? sections[section] : (agent.address.includes("/") ? `${agent.space_name} · ${agent.address.split("/")[0]}` : agent.space_name), members: [item], state: flat ? null : byPriority ? section : null });
     }
+    let at = 0; // children emitted so far
     return groups.flatMap(({ id, label, members, state }) => {
       const idle = state === "idle";
       const open = idle ? this.idleOpen : !this.folded.has(id);
@@ -371,13 +382,23 @@ export class AgentList {
         .when(!open && !byPriority && top && top !== "idle", el => el.child(mark(t, top, true)))
         .child(svg(`mods/workspace-chrome/chevron-${open ? "down" : "right"}.svg`).size(13).text_color(t.dim));
       const choices = helperChoices();
+      const headerAt = at;
+      if (label !== null) at += 1;
+      // A focused agent in a folded group: show its group's header instead.
+      if (!open && members.some(({ agent }) => agent.focused)) this.focusedAt = headerAt;
       return [...(label === null ? [] : [header]), ...(open ? members.flatMap(({ agent: a }) => {
         const kids = helpers.get(a.address);
         const forced = kids.some(k => k.status === "blocked");
         // Until the person chooses, the layout's option decides; a helper that needs you always shows.
         const folded = (choices[a.address] ?? layoutOptions().helpers === "folded") && !forced;
+        // mist: mx(2) keeps a group's rows clear of the scroll pill, with the same gap on the left so
+        // a focused row's fill sits evenly in the card (and as wide as a Space's, also mx 2);
+        // the headers keep the full width. pr(5.5) puts the status mark's middle (a 14px slot)
+        // under the header's chevron (13px, pr 8): 2 + 5.5 + 7 = 8 + 6.5 from the right.
+        if (a.focused) this.focusedAt = at;
+        at += 1 + (folded ? 0 : kids.length);
         return [this.row(t, a, titles.get(a.address), kids, now, byPriority, folded, forced),
-          ...(folded ? [] : kids.map(k => this.subRow(t, a.address, k, shown, listed, byPriority)))];
+          ...(folded ? [] : kids.map(k => this.subRow(t, a.address, k, shown, listed, byPriority)))].map(r => r.mx(2).pr(5.5));
       }) : [])];
     });
   }

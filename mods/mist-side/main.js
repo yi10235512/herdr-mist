@@ -2,15 +2,17 @@
 // licensed under the Apache License, Version 2.0 (see LICENSE and NOTICE in the repository root).
 // This file was modified for the Mist layout; it is not part of Herdr.
 import { View, div, image } from "gpui-kit";
-import { h_flex, v_flex, ScrollHandle } from "gpui-base";
+import { h_flex, v_flex } from "gpui-base";
 import { agents, checking, keys, layout, nextCommand, openOverlay, props, run, spaces, theme, updates, window } from "herdr";
 import { AgentList } from "./agents.js";
 import { SidebarMenu, formatShortcut, icon } from "./menus.js";
 import { SpaceList } from "./spaces.js";
+import { SlimBar } from "./slimbar.js";
 import { SIDEBAR, DEFAULT_SIDEBAR_WIDTH, expanded, findNode, sidebarMode, rememberWidth, toggleSidebar } from "./sidebar.js";
 
 export default class SheetSide extends View {
   init(_props, cx) {
+    this.cx = cx;
     const options = props();
     if (options?.menu) { this.menu = new SidebarMenu(options, cx); return; }
     this.part = options?.part ?? "spaces";
@@ -21,9 +23,10 @@ export default class SheetSide extends View {
     });
     if (this.part === "spaces") {
       this.spaces = new SpaceList(cx, persist);
-      this.scroll = ScrollHandle.new();
+      this.bar = new SlimBar();
     } else if (this.part === "agents") {
       this.agents = new AgentList(cx, persist);
+      this.bar = new SlimBar();
     }
   }
 
@@ -73,9 +76,10 @@ export default class SheetSide extends View {
       .when(needs > 0, el => el.child(div().text_color(t.blocked).child(`${needs} ${needs === 1 ? "needs" : "need"} you`)));
   }
 
+  // mist: 12px semibold in the brighter muted colour, a level above the Agents groups.
   heading(t, title) {
     return h_flex().h(30).flex_none().px(8).items_center().justify_between()
-      .text_size(11.5).font_medium().text_color(t.dim).child(title);
+      .text_size(12).font_semibold().text_color(t.muted).child(title);
   }
 
   // mist: only the Settings gear. The machine selector is gone: machines are managed in Settings.
@@ -87,7 +91,7 @@ export default class SheetSide extends View {
   }
 
   revealSpace() {
-    if (this.spaces.activeAt >= 0) this.scroll.scroll_to_item(this.spaces.activeAt);
+    if (this.spaces.activeAt >= 0) this.bar.handle.scroll_to_item(this.spaces.activeAt);
   }
 
   cancelSpaceDrag(cx) {
@@ -115,18 +119,28 @@ export default class SheetSide extends View {
       .child(this.heading(t, narrow ? "" : "Spaces").mt(1).mx(narrow ? 0 : 8).pr(narrow ? 0 : 1)
         .when(narrow, el => el.justify_center().px(0))
         .child(this.button(t, "sheet-new-space", "plus", "New space", () => run("space.new"))))
-      .child(v_flex().id("sheet-spaces").flex_1().min_h(0).px(narrow ? 0 : 8)
-        .overflow_y_scrollbar().mode("hover").track_scroll(this.scroll)
+      .child(this.bar.wrap(t, "sheet-spaces", v_flex().id("sheet-spaces").px(narrow ? 0 : 8)
         .on_size_change((_size, cx) => {
           if (this.spaces.activeAt < 0) return;
           this.revealSpace();
           cx.notify();
         })
-        .on_mouse_up("left", (_e, cx) => this.cancelSpaceDrag(cx))
-        .children(spaceRows));
+        .on_mouse_up("left", (_e, cx) => this.cancelSpaceDrag(cx)), spaceRows));
+  }
+
+  // mist: when the focused agent changes (agent.next/prev, cmd-] by default, or a click elsewhere), scroll the Agents
+  // list just enough to show its row. Only on a change, so scrolling by hand is left alone.
+  revealAgent(narrow) {
+    const { focusedKey: key, focusedAt: at } = this.agents;
+    if (key === this.revealedAgent && narrow === this.agentNarrow) return;
+    this.revealedAgent = key;
+    this.agentNarrow = narrow;
+    if (key !== null && at >= 0) this.bar.reveal(at, this.cx);
   }
 
   agentList(t, narrow) {
+    const rows = this.agents.rows(t, narrow);
+    this.revealAgent(narrow);
     return v_flex().size_full().min_h(0).text_size(13)
       .child(div().h(1).mx(narrow ? 10 : 8).flex_none().bg(t.border))
       .when(!narrow, el => el.child(this.heading(t, this.agentsTitle(t)).mx(8).mt(5)))
@@ -134,8 +148,7 @@ export default class SheetSide extends View {
       .when(!narrow && agents().length === 0, el => el.child(div().px(16).text_size(12).line_height("18px").text_color(t.dim)
         .tooltip("Older versions and agents inside tmux may not report it.")
         .child("Agents show up here once they report their status.")))
-      .child(v_flex().id("sheet-agents").flex_1().min_h(0).px(narrow ? 0 : 8)
-        .overflow_y_scrollbar().mode("hover").children(this.agents.rows(t, narrow)));
+      .child(this.bar.wrap(t, "sheet-agents", v_flex().id("sheet-agents").px(narrow ? 0 : 8), rows));
   }
 
   render() {

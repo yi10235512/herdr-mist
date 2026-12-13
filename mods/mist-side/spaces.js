@@ -543,6 +543,7 @@ export class SpaceList {
     return v_flex()
       .relative()
       .id(`space-${w.id}`)
+      .mx(2) // mist: the same inset as the Agents rows (also mx 2), so the selected fills line up
       .px(8)
       .h(tree ? 28 : 30)
       .flex_none()

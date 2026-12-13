@@ -13,7 +13,7 @@ Never touch: `keys.json` (the script only says when the `ctrl-b` binding is miss
 ## What you see
 
 - **Window:** the background image `backgrounds/mist.png` (cover), 8px padding, 6px gap between cards, no title bar; traffic lights at `[22, 24]`.
-- **Sidebar (260px):** a `chrome` card, 1px `border`, radius 12. Top row: a search field ("Search or run", opens the palette) and the sidebar toggle. Below: Spaces list with a `+`, then Agents grouped by status (Working, Blocked, ...). Bottom row: just a Settings gear on the right (accent dot when an update is ready); machines are managed in Settings, so there is no machine selector.
+- **Sidebar (260px):** a `chrome` card, 1px `border`, radius 12. Top row: a search field ("Search or run", opens the palette) and the sidebar toggle. Below: Spaces list with a `+`, then Agents grouped by space, each Clawd drawn in its space's colour (in the folded rail too). Both lists scroll with a slim pill that fades in on hover or scroll, rows cut by an edge fade out, and switching agents (`agent.next`/`prev`) scrolls the focused one into view. Bottom row: just a Settings gear on the right (accent dot when an update is ready); machines are managed in Settings, so there is no machine selector.
 - **Tab bar:** a card with tabs, `+` (opens the New menu), and Files / Changes toggles on the right.
 - **Panes:** each pane is a card with its own header; terminals use `terminal_padding [14, 10]` and a transparent terminal background so the card colour shows.
 - **Footbar:** current folder and branch on the left; "need you" count, the palette hint, date and clock on the right. 18px side margins.
